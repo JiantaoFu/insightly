@@ -30,6 +30,7 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/ge
 import { embeddingService } from './services/EmbeddingService.js'
 import { findRagCitations } from './utils/searchMode.js'
 import { registerSlimComparisonRoutes } from './utils/comparisonSlim.js'
+import { registerSlimAppRoutes } from './utils/appSlim.js'
 import { getPanelStatus, cooldownStatus, markRunStarted, clientIpFromRequest, startAiVisibilityJob, getAiVisibilityJob } from './services/aiVisibility.js';
 import { GEO_APP_CACHE_DAYS, isFreshRecord, planAppRun, buildGeoRecord, loadGeoRecord, saveGeoRecord } from './services/appGeo.js';
 import { availableFunctions, functionDeclarations } from './functions.js';
@@ -1424,6 +1425,9 @@ registerSlimComparisonRoutes(app, {
   comparisonCache,
   expirationMs: RECORD_EXPIRATION_HOURS * 60 * 60 * 1000,
 });
+
+// Slim, derived-only app search (DB columns only, always plain-text, no storage reads) for the MCP server.
+registerSlimAppRoutes(app, { supabase });
 
 // Add after existing routes
 app.get('/api/share-app-report', async (req, res) => {

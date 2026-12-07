@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Suspense } from 'react';
+import React, { Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, matchPath } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider } from './components/AuthContext';
 import ProtectedRoute, { AuthInterstitialPage as AuthInterstitial } from './components/ProtectedRoute';
@@ -11,9 +10,7 @@ import { CreditsProvider } from './contexts/CreditsContext';
 // netlify/edge-functions/prerender.ts is replaced in one step with no
 // Suspense spinner in between.
 import Home from './pages/Home';
-import Navigation from './components/Navigation';
-import Footer from './components/Footer';
-import { Link, matchPath } from 'react-router-dom';
+import NotFound from './pages/NotFound';
 import { lazyPage } from './utils/lazyPage';
 
 const TeamsLandingPage = lazyPage(() => import('./pages/TeamsLandingPage'));
@@ -71,48 +68,6 @@ const LoadingFallback = () => (
     <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
   </div>
 );
-
-// Friendly client-side 404. Netlify serves the app shell with HTTP 404 for
-// unknown URLs (see netlify.toml); this renders something useful in it.
-const NotFound: React.FC = () => {
-  // Own title + noindex also for client-side navigation to an unknown route.
-  useEffect(() => {
-    const prevTitle = document.title;
-    document.title = 'Page Not Found | Insightly';
-    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    const created = !robots;
-    const prevRobots = robots?.getAttribute('content') ?? null;
-    if (!robots) {
-      robots = document.createElement('meta');
-      robots.setAttribute('name', 'robots');
-      document.head.appendChild(robots);
-    }
-    robots.setAttribute('content', 'noindex');
-    return () => {
-      document.title = prevTitle;
-      if (created) robots?.remove();
-      else if (prevRobots !== null) robots?.setAttribute('content', prevRobots);
-    };
-  }, []);
-  return (
-  <div className="min-h-screen bg-gray-50">
-    <Navigation />
-    <div className="flex flex-col items-center justify-center px-4 pt-32 pb-16 text-center">
-      <h1 className="text-6xl font-extrabold text-gray-900 mb-4">404</h1>
-      <p className="text-xl text-gray-600 mb-8">
-        This page doesn't exist. Let's get you back on track.
-      </p>
-      <Link
-        to="/"
-        className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-      >
-        Back to Home
-      </Link>
-    </div>
-    <Footer />
-  </div>
-);
-};
 
 const App: React.FC = () => {
   return (

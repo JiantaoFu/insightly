@@ -98,3 +98,17 @@ test('sitemap static routes are real, lower-case, indexable pages (incl. /ai-vis
   for (const r of STATIC_ROUTES) assert.ok(pages.has(r.path), `${r.path} in sitemap but not a page`);
   assert.ok(STATIC_ROUTES.some((r) => r.path === '/ai-visibility'));
 });
+
+test('unknown /blog/:slug renders NotFound and does not client-redirect to /blog', () => {
+  const post = read('../../src/pages/BlogPostPage.tsx');
+  const app = read('../../src/App.tsx');
+  const nf = read('../../src/pages/NotFound.tsx');
+  assert.match(post, /import NotFound from '\.\/NotFound'/);
+  assert.match(post, /if \(!post\)[\s\S]*return <NotFound \/>/);
+  assert.doesNotMatch(post, /Navigate/);
+  assert.doesNotMatch(post, /to=["']\/blog["']/);
+  assert.match(app, /import NotFound from '\.\/pages\/NotFound'/);
+  assert.match(app, /path="\*" element={<NotFound \/>}/);
+  assert.match(nf, /Page Not Found \| Insightly/);
+  assert.match(nf, /noindex/);
+});

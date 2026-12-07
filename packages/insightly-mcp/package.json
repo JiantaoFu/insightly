@@ -3,8 +3,28 @@
   "version": "0.1.0",
   "description": "Read-only MCP server for Insightly's cached app-review reports. Returns derived insights only (sentiment trend, complaint categories, feature requests, competitor comparison) — never raw review text or reviewer identities.",
   "license": "MIT",
+  "author": "Jiantao Fu",
+  "homepage": "https://insightly.top",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JiantaoFu/insightly.git",
+    "directory": "packages/insightly-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/JiantaoFu/insightly/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "app-store",
+    "google-play",
+    "app-reviews",
+    "sentiment",
+    "competitor-analysis",
+    "insightly"
+  ],
+  "mcpName": "io.github.JiantaoFu/insightly-mcp",
   "type": "module",
-  "private": true,
   "bin": {
     "insightly-mcp": "dist/cli.js"
   },
@@ -15,6 +35,9 @@
   ],
   "engines": {
     "node": ">=18.17"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",

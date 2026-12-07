@@ -1,186 +1,77 @@
-$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_sentiment_trend --tool-arg reportId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa npx -y --package /workspace/insightly-mcp/packtest/insightly-mcp-0.1.0.tgz insightly-mcp
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name compare_apps --tool-arg comparisonId=cccc… npx -y --package /workspace/insightly-mcp/packtest/insightly-mcp-0.1.0.tgz insightly-mcp
 
-[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
-[insightly-mcp] tool get_sentiment_trend (client: inspector-cli)
-[insightly-mcp] upstream GET /api/shared-app-report?shareId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> 200 (14 ms; 1/20 in window)
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
+[insightly-mcp] tool compare_apps (client: inspector-cli)
+[insightly-mcp] upstream GET /api/slim/comparisons/cccccccccccccccccccccccccccccccc -> 200 (16 ms; 1/20 in window)
 {
   "content": [
     {
       "type": "text",
-      "text": "{\n  \"status\": \"ok\",\n  \"source\": \"insightly\",\n  \"reportId\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"reportUrl\": \"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"app\": {\n    \"reportId\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"reportUrl\": \"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"appTitle\": \"PhotoVault Demo\",\n    \"developer\": \"Fixture Labs\",\n    \"platform\": \"android\",\n    \"storeUrl\": \"https://play.google.com/store/apps/details?id=com.fixture.photovault\"\n  },\n  \"trend\": {\n    \"granularity\": \"week\",\n    \"reviewsAnalyzed\": 40,\n    \"averageRating\": 2.85,\n    \"ratingDistribution\": {\n      \"1\": 13,\n      \"2\": 7,\n      \"3\": 0,\n      \"4\": 13,\n      \"5\": 7\n    },\n    \"positivePct\": 50,\n    \"neutralPct\": 0,\n    \"negativePct\": 50,\n    \"firstReviewAt\": \"2026-08-01T12:00:00.000Z\",\n    \"lastReviewAt\": \"2026-11-26T12:00:00.000Z\",\n    \"direction\": \"improving\",\n    \"changeInAvgRating\": 0.6,\n    \"buckets\": [\n      {\n        \"period\": \"week of 2026-07-27\",\n        \"reviewCount\": 1,\n        \"averageRating\": 4,\n        \"positivePct\": 100,\n        \"negativePct\": 0\n      },\n      {\n        \"period\": \"week of 2026-08-03\",\n        \"reviewCount\": 2,\n        \"averageRating\": 1.5,\n        \"positivePct\": 0,\n        \"negativePct\": 100\n      },\n      {\n        \"period\": \"week of 2026-08-10\",\n        \"reviewCount\": 3,\n        \"averageRating\": 2.67,\n        \"positivePct\": 33.3,\n        \"negativePct\": 66.7\n      },\n      {\n        \"period\": \"week of 2026-08-17\",\n        \"reviewCount\": 2,\n        \"averageRating\": 3,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-08-24\",\n        \"reviewCount\": 2,\n        \"averageRating\": 3,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-08-31\",\n        \"reviewCount\": 3,\n        \"averageRating\": 2.33,\n        \"positivePct\": 33.3,\n        \"negativePct\": 66.7\n      },\n      {\n        \"period\": \"week of 2026-09-07\",\n        \"reviewCount\": 2,\n        \"averageRating\": 1.5,\n        \"positivePct\": 0,\n        \"negativePct\": 100\n      },\n      {\n        \"period\": \"week of 2026-09-14\",\n        \"reviewCount\": 2,\n        \"averageRating\": 3,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-09-21\",\n        \"reviewCount\": 3,\n        \"averageRating\": 2.67,\n        \"positivePct\": 33.3,\n        \"negativePct\": 66.7\n      },\n      {\n        \"period\": \"week of 2026-09-28\",\n        \"reviewCount\": 2,\n        \"averageRating\": 3,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-10-05\",\n        \"reviewCount\": 2,\n        \"averageRating\": 2.5,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-10-12\",\n        \"reviewCount\": 3,\n        \"averageRating\": 3,\n        \"positivePct\": 66.7,\n        \"negativePct\": 33.3\n      },\n      {\n        \"period\": \"week of 2026-10-19\",\n        \"reviewCount\": 2,\n        \"averageRating\": 3,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-10-26\",\n        \"reviewCount\": 2,\n        \"averageRating\": 4,\n        \"positivePct\": 100,\n        \"negativePct\": 0\n      },\n      {\n        \"period\": \"week of 2026-11-02\",\n        \"reviewCount\": 3,\n        \"averageRating\": 3.33,\n        \"positivePct\": 66.7,\n        \"negativePct\": 33.3\n      },\n      {\n        \"period\": \"week of 2026-11-09\",\n        \"reviewCount\": 2,\n        \"averageRating\": 2.5,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      },\n      {\n        \"period\": \"week of 2026-11-16\",\n        \"reviewCount\": 2,\n        \"averageRating\": 4,\n        \"positivePct\": 100,\n        \"negativePct\": 0\n      },\n      {\n        \"period\": \"week of 2026-11-23\",\n        \"reviewCount\": 2,\n        \"averageRating\": 3,\n        \"positivePct\": 50,\n        \"negativePct\": 50\n      }\n    ]\n  },\n  \"observations\": [\n    {\n      \"category\": \"Update Fatigue\",\n      \"summary\": \"Complaints spike after each release.\"\n    },\n    {\n      \"category\": \"Pricing Backlash\",\n      \"summary\": \"Negative mentions of price rose in October; a reviewer called it [quote removed].\"\n    }\n  ],\n  \"notes\": \"Computed from the 40 store reviews Insightly sampled for this report (star rating + date only).\",\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
+      "text": "{\n  \"status\": \"ok\",\n  \"source\": \"insightly\",\n  \"comparisonId\": \"cccccccccccccccccccccccccccccccc\",\n  \"reportUrl\": \"https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc\",\n  \"apps\": [\n    {\n      \"appTitle\": \"PhotoVault Demo\",\n      \"sentiment\": \"Mixed\",\n      \"positiveThemes\": [\n        \"Fast search\",\n        \"Family albums\"\n      ],\n      \"negativeThemes\": [\n        \"Sync failures\"\n      ]\n    },\n    {\n      \"appTitle\": \"SnapShelf Demo\",\n      \"sentiment\": \"Positive\",\n      \"positiveThemes\": [\n        \"Clean design\"\n      ],\n      \"negativeThemes\": [\n        \"Price increase\",\n        \"Export limits\"\n      ]\n    }\n  ],\n  \"painPointClusters\": [\n    {\n      \"rank\": 1,\n      \"category\": \"Sync & Backup Reliability\",\n      \"affectedApps\": \"Affects both apps\"\n    },\n    {\n      \"rank\": 2,\n      \"category\": \"Subscription Price Shock\",\n      \"affectedApps\": \"Dominant in SnapShelf Demo\"\n    }\n  ],\n  \"opportunities\": [\n    {\n      \"rank\": 1,\n      \"category\": \"Sync & Backup Reliability\",\n      \"frequency\": 8,\n      \"severity\": 8,\n      \"coverage\": 10,\n      \"score\": 640,\n      \"affectedApps\": \"PhotoVault Demo, SnapShelf Demo\"\n    },\n    {\n      \"rank\": 2,\n      \"category\": \"Subscription Price Shock\",\n      \"frequency\": 5,\n      \"severity\": 7,\n      \"coverage\": 4,\n      \"score\": 140,\n      \"affectedApps\": \"SnapShelf Demo\"\n    }\n  ],\n  \"verdict\": \"A reliable, fairly priced backup app can win users from both\",\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
     }
   ],
   "structuredContent": {
     "status": "ok",
     "source": "insightly",
-    "reportId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "reportUrl": "https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "app": {
-      "reportId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "reportUrl": "https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "appTitle": "PhotoVault Demo",
-      "developer": "Fixture Labs",
-      "platform": "android",
-      "storeUrl": "https://play.google.com/store/apps/details?id=com.fixture.photovault"
-    },
-    "trend": {
-      "granularity": "week",
-      "reviewsAnalyzed": 40,
-      "averageRating": 2.85,
-      "ratingDistribution": {
-        "1": 13,
-        "2": 7,
-        "3": 0,
-        "4": 13,
-        "5": 7
-      },
-      "positivePct": 50,
-      "neutralPct": 0,
-      "negativePct": 50,
-      "firstReviewAt": "2026-08-01T12:00:00.000Z",
-      "lastReviewAt": "2026-11-26T12:00:00.000Z",
-      "direction": "improving",
-      "changeInAvgRating": 0.6,
-      "buckets": [
-        {
-          "period": "week of 2026-07-27",
-          "reviewCount": 1,
-          "averageRating": 4,
-          "positivePct": 100,
-          "negativePct": 0
-        },
-        {
-          "period": "week of 2026-08-03",
-          "reviewCount": 2,
-          "averageRating": 1.5,
-          "positivePct": 0,
-          "negativePct": 100
-        },
-        {
-          "period": "week of 2026-08-10",
-          "reviewCount": 3,
-          "averageRating": 2.67,
-          "positivePct": 33.3,
-          "negativePct": 66.7
-        },
-        {
-          "period": "week of 2026-08-17",
-          "reviewCount": 2,
-          "averageRating": 3,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-08-24",
-          "reviewCount": 2,
-          "averageRating": 3,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-08-31",
-          "reviewCount": 3,
-          "averageRating": 2.33,
-          "positivePct": 33.3,
-          "negativePct": 66.7
-        },
-        {
-          "period": "week of 2026-09-07",
-          "reviewCount": 2,
-          "averageRating": 1.5,
-          "positivePct": 0,
-          "negativePct": 100
-        },
-        {
-          "period": "week of 2026-09-14",
-          "reviewCount": 2,
-          "averageRating": 3,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-09-21",
-          "reviewCount": 3,
-          "averageRating": 2.67,
-          "positivePct": 33.3,
-          "negativePct": 66.7
-        },
-        {
-          "period": "week of 2026-09-28",
-          "reviewCount": 2,
-          "averageRating": 3,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-10-05",
-          "reviewCount": 2,
-          "averageRating": 2.5,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-10-12",
-          "reviewCount": 3,
-          "averageRating": 3,
-          "positivePct": 66.7,
-          "negativePct": 33.3
-        },
-        {
-          "period": "week of 2026-10-19",
-          "reviewCount": 2,
-          "averageRating": 3,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-10-26",
-          "reviewCount": 2,
-          "averageRating": 4,
-          "positivePct": 100,
-          "negativePct": 0
-        },
-        {
-          "period": "week of 2026-11-02",
-          "reviewCount": 3,
-          "averageRating": 3.33,
-          "positivePct": 66.7,
-          "negativePct": 33.3
-        },
-        {
-          "period": "week of 2026-11-09",
-          "reviewCount": 2,
-          "averageRating": 2.5,
-          "positivePct": 50,
-          "negativePct": 50
-        },
-        {
-          "period": "week of 2026-11-16",
-          "reviewCount": 2,
-          "averageRating": 4,
-          "positivePct": 100,
-          "negativePct": 0
-        },
-        {
-          "period": "week of 2026-11-23",
-          "reviewCount": 2,
-          "averageRating": 3,
-          "positivePct": 50,
-          "negativePct": 50
-        }
-      ]
-    },
-    "observations": [
+    "comparisonId": "cccccccccccccccccccccccccccccccc",
+    "reportUrl": "https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc",
+    "apps": [
       {
-        "category": "Update Fatigue",
-        "summary": "Complaints spike after each release."
+        "appTitle": "PhotoVault Demo",
+        "sentiment": "Mixed",
+        "positiveThemes": [
+          "Fast search",
+          "Family albums"
+        ],
+        "negativeThemes": [
+          "Sync failures"
+        ]
       },
       {
-        "category": "Pricing Backlash",
-        "summary": "Negative mentions of price rose in October; a reviewer called it [quote removed]."
+        "appTitle": "SnapShelf Demo",
+        "sentiment": "Positive",
+        "positiveThemes": [
+          "Clean design"
+        ],
+        "negativeThemes": [
+          "Price increase",
+          "Export limits"
+        ]
       }
     ],
-    "notes": "Computed from the 40 store reviews Insightly sampled for this report (star rating + date only).",
+    "painPointClusters": [
+      {
+        "rank": 1,
+        "category": "Sync & Backup Reliability",
+        "affectedApps": "Affects both apps"
+      },
+      {
+        "rank": 2,
+        "category": "Subscription Price Shock",
+        "affectedApps": "Dominant in SnapShelf Demo"
+      }
+    ],
+    "opportunities": [
+      {
+        "rank": 1,
+        "category": "Sync & Backup Reliability",
+        "frequency": 8,
+        "severity": 8,
+        "coverage": 10,
+        "score": 640,
+        "affectedApps": "PhotoVault Demo, SnapShelf Demo"
+      },
+      {
+        "rank": 2,
+        "category": "Subscription Price Shock",
+        "frequency": 5,
+        "severity": 7,
+        "coverage": 4,
+        "score": 140,
+        "affectedApps": "SnapShelf Demo"
+      }
+    ],
+    "verdict": "A reliable, fairly priced backup app can win users from both",
     "disclaimer": "Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."
   },
   "isError": false

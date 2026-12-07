@@ -1,9 +1,9 @@
-$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_complaint_categories --tool-arg storeUrl=https://play.google.com/store/apps/details?id=com.fixture.photovault node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_complaint_categories --tool-arg storeUrl=https://play.google.com/store/apps/details?id=com.fixture.photovault node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
 
-[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
 [insightly-mcp] tool get_complaint_categories (client: inspector-cli)
-[insightly-mcp] upstream GET /api/quick-lookup?url=… -> 200 (15 ms; 1/20 in window)
-[insightly-mcp] upstream GET /api/shared-app-report?shareId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> 200 (4 ms; 2/20 in window)
+[insightly-mcp] upstream GET /api/quick-lookup?url=… -> 200 (14 ms; 1/20 in window)
+[insightly-mcp] upstream GET /api/shared-app-report?shareId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> 200 (3 ms; 2/20 in window)
 {
   "content": [
     {

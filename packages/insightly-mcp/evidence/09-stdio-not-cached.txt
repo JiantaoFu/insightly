@@ -1,8 +1,8 @@
-$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_sentiment_trend --tool-arg storeUrl=https://apps.apple.com/us/app/unknown/id999999999 node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_sentiment_trend --tool-arg storeUrl=https://apps.apple.com/us/app/unknown/id999999999 node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
 
-[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
 [insightly-mcp] tool get_sentiment_trend (client: inspector-cli)
-[insightly-mcp] upstream GET /api/quick-lookup?url=… -> 200 (21 ms; 1/20 in window)
+[insightly-mcp] upstream GET /api/quick-lookup?url=… -> 200 (14 ms; 1/20 in window)
 {
   "content": [
     {

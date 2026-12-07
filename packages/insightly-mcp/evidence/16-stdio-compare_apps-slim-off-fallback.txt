@@ -1,9 +1,11 @@
-$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name compare_apps --tool-arg comparisonId=cccccccccccccccccccccccccccccccc node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8788 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name compare_apps --tool-arg comparisonId=cccccccccccccccccccccccccccccccc node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
 
-[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8788 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
 [insightly-mcp] tool compare_apps (client: inspector-cli)
-[insightly-mcp] upstream GET /api/db-comparisons?limit=30&page=1 -> 200 (14 ms; 1/20 in window)
-[insightly-mcp] upstream GET /api/shared-competitor-report?shareId=cccccccccccccccccccccccccccccccc -> 200 (3 ms; 2/20 in window)
+[insightly-mcp] upstream GET /api/slim/comparisons/cccccccccccccccccccccccccccccccc -> 404 (17 ms; 1/20 in window)
+[insightly-mcp] slim comparison endpoints not found on this backend; using the legacy endpoints for 1 h
+[insightly-mcp] upstream GET /api/db-comparisons?limit=30&page=1 -> 200 (5 ms; 2/20 in window)
+[insightly-mcp] upstream GET /api/shared-competitor-report?shareId=cccccccccccccccccccccccccccccccc -> 200 (3 ms; 3/20 in window)
 {
   "content": [
     {

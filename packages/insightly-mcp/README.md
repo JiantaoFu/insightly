@@ -1,19 +1,28 @@
 # insightly-mcp
 
-A **read-only** [Model Context Protocol](https://modelcontextprotocol.io) server for
-[Insightly](https://insightly.top)'s cached AI reports on App Store and Google Play apps.
+**Ask your AI assistant what users really complain about in any analyzed app: derived insights from Insightly's cached reports, never raw reviews.**
 
-It lets an MCP client (Claude Desktop, Claude Code, Cursor, …) ask things like *"what do
-users complain about in Tinder?"* or *"how does Google Photos compare to Amazon Photos?"*,
-and get back **derived insights only** — sentiment trend, complaint categories, feature
-requests, competitor comparison — each with a link to the full report on insightly.top.
+`insightly-mcp` is a read-only [Model Context Protocol](https://modelcontextprotocol.io) server
+over [Insightly](https://insightly.top)'s cached AI reports on App Store and Google Play apps.
+It turns thousands of public reviews into sentiment trends, complaint categories, feature
+requests and competitor comparisons that Claude, Cursor or any MCP client can query, each
+answer linking back to the full report on insightly.top.
 
-* Cached reports only. It **never** scrapes the stores and **never** starts a new analysis.
-* It **never** returns review text, reviewer names/usernames or review IDs (see [Privacy](#privacy-rule)).
-* It is gentle with the shared backend: one process, ≤ 20 upstream requests / 15 min by
-  default, local caching, and a circuit breaker on 429/503 (see [Rate limits](#rate-limits-and-caching)).
+**Key tools:** `find_cached_app` · `get_sentiment_trend` · `get_complaint_categories` ·
+`get_feature_requests` · `find_cached_comparison` · `compare_apps`
 
-> Status: 0.1.0, local only. Not published to npm and not listed in any MCP directory.
+**Privacy promise:**
+* **Derived insights only.** No review text, no reviewer names or usernames, no review IDs, ever
+  (enforced in code and tests, see [Privacy rule](#privacy-rule)).
+* **Read-only.** It never scrapes the stores and never starts a new analysis; apps without a
+  cached report return `not_cached`.
+* **Rate-limited.** One process, at most 20 upstream requests / 15 min by default, local
+  caching, circuit breaker on 429/503 (see [Rate limits](#rate-limits-and-caching)).
+
+> Status: 0.1.0, local only (stdio). Not published to npm and not listed in any MCP directory yet.
+> The HTTP transport is experimental and for local use only; it is not offered as a hosted service.
+
+---
 
 ## Install / run
 
@@ -35,33 +44,58 @@ npx /absolute/path/to/insightly/packages/insightly-mcp
 npm pack                                   # -> insightly-mcp-0.1.0.tgz
 npx -y --package ./insightly-mcp-0.1.0.tgz insightly-mcp   # or: npm i -g ./insightly-mcp-0.1.0.tgz && insightly-mcp
 
-# streamable HTTP (stateless, JSON responses), POST http://127.0.0.1:3333/mcp
-npx /absolute/path/to/insightly/packages/insightly-mcp --http --port 3333 --host 127.0.0.1
-curl -s http://127.0.0.1:3333/health
 ```
 
-HTTP mode binds to 127.0.0.1 by default and has no auth; put it behind your own proxy if
-you expose it. Every HTTP request shares the same limiter and cache.
+The supported way to run it is **stdio**, which is what every client config below uses.
+
+### HTTP transport (experimental, local only)
+
+There is also a stateless streamable-HTTP mode for local experiments. It is **experimental, has no
+authentication, binds to 127.0.0.1 by default, and is not a hosted service in this release**:
+do not expose it to a network.
+
+```bash
+npx /absolute/path/to/insightly/packages/insightly-mcp --http --port 3333 --host 127.0.0.1
+curl -s http://127.0.0.1:3333/health      # POST http://127.0.0.1:3333/mcp
+```
+
+All HTTP requests share the same limiter and cache as stdio.
 
 ### Environment
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `INSIGHTLY_API_BASE` | `https://insightly-5iyw.onrender.com` | Backend. Use `http://127.0.0.1:8787` with the fixture server for testing. |
+| `INSIGHTLY_API_BASE_URL` | `https://insightly-5iyw.onrender.com` | Backend base URL (see below). `INSIGHTLY_API_BASE` is accepted as a legacy alias; the `_URL` name wins if both are set. |
 | `INSIGHTLY_MCP_MAX_REQUESTS` | `20` (cap 50) | Upstream requests allowed per window. |
 | `INSIGHTLY_MCP_WINDOW_MIN` | `15` (min 15) | Window length in minutes. |
 | `INSIGHTLY_MCP_CACHE_DIR` | `~/.cache/insightly-mcp` | Disk cache of **derived** results; `off` = memory only. |
 | `INSIGHTLY_MCP_LOG_FILE` | – | Optional JSONL log: time, tool, client name (no arguments, no data). |
 
+**Base URL rules.** The default is the direct Render URL (not insightly.top/api, so MCP traffic
+does not share the website's request budget). `INSIGHTLY_API_BASE_URL` must be `https://…`;
+plain `http://` is accepted only for `localhost`, `*.localhost`, `127.0.0.0/8` and `[::1]`.
+Credentials (`user:pw@`), query strings and fragments are rejected, trailing slashes are
+removed, and an invalid value makes the server exit with code 2 before any request is made.
+
+```bash
+INSIGHTLY_API_BASE_URL=https://api.example.com npx /path/to/insightly-mcp      # custom backend
+INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 npx /path/to/insightly-mcp        # local fixture/backend
+```
+
+In an MCP client config, pass it through `env`:
+`{"command": "npx", "args": ["-y", "/path/to/insightly-mcp"], "env": {"INSIGHTLY_API_BASE_URL": "https://api.example.com"}}`.
+
 ### Local testing without production
 
 ```bash
 npm run fixture-server                        # synthetic data on http://127.0.0.1:8787
-INSIGHTLY_API_BASE=http://127.0.0.1:8787 INSIGHTLY_MCP_CACHE_DIR=off \
+INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 INSIGHTLY_MCP_CACHE_DIR=off \
   npx @modelcontextprotocol/inspector --cli node dist/cli.js --method tools/list
-npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 \
+npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 \
   node dist/cli.js --method tools/call --tool-name find_cached_app --tool-arg query=PhotoVault
 ```
+
+`SLIM=off npm run fixture-server` emulates an older backend deploy without the slim endpoints.
 
 The fixtures (`test/fixtures/`, generated by `scripts/make-fixtures.mjs`) are synthetic and
 deliberately contain review text, review titles, `userName`, `author`, review ids and a
@@ -142,6 +176,9 @@ terms red line, enforced in code and in tests rather than by convention:
    short reviews, and every username/author/review id. Strings that reproduce a review are
    dropped; identifiers are replaced with "a reviewer". The final gate re-checks against
    the detector and **fails closed** (`status: "blocked"`) if anything slips through.
+   On the slim comparison path no raw reviews are available, so the detector is "blind": the
+   server-side endpoint removes the verbatim spotlight sections, and the client drops every
+   clause around a removed quote (so "as <username> said, \"…\"" disappears whole).
 4. **Derived numbers only.** Trends use star rating + date only. `approxMentions` counts
    1–2★ reviews matching a category's keywords; the text never leaves memory.
 5. **Nothing raw is stored.** The disk cache holds only the sanitized results.
@@ -164,6 +201,19 @@ own pages; overloading it makes report pages return 503. So:
 * **Cache first.** Derived results are cached for 6 h (lookups: 24 h if found, 1 h if not),
   in memory and on disk. The three per-app tools share one cached bundle, so asking for
   trend + complaints + features about one app costs one upstream request.
+* **Plain-text search only.** `find_cached_app` always sends `searchMode=text` to
+  `/api/db-analyses`. A backend that has this release skips the embedding (RAG) path for
+  such requests, so a search never costs an embedding call. (A backend without this release
+  ignores the parameter and behaves as before.)
+* **Slim comparison endpoints.** Comparisons are read from `GET /api/slim/comparisons`
+  (paginated summary list) and `GET /api/slim/comparisons/:id` (apps + report markdown with
+  the verbatim "Raw Review Spotlight" sections already removed): ~100x smaller than the
+  legacy `/api/db-comparisons` rows, which carry every competitor's raw reviews, and one
+  request instead of two for `compare_apps`. If the slim route answers 404 (an older
+  deploy), the server falls back to `/api/db-comparisons` + `/api/shared-competitor-report`
+  and does not probe the slim route again for an hour. Because the slim endpoints carry no
+  raw reviews, comparison text is cleaned with quote/attribution removal only (any
+  clause around a removed quote is dropped), not with the per-review leak detector.
 * Every upstream call is logged to stderr with the current window usage. Requests carry
   `User-Agent: insightly-mcp/<version> (+https://insightly.top; read-only)`.
 
@@ -179,7 +229,7 @@ existing reports and 24 comparisons is the whole scope of this experiment.
 
 Endpoints used (all GET, all read-only, all served from Insightly's database):
 `/api/shared-app-report`, `/api/quick-lookup`, `/api/db-analyses`, `/api/db-comparisons`,
-`/api/shared-competitor-report`. Endpoints that scrape or generate (`/api/search-apps`,
+`/api/shared-competitor-report`, and the slim `/api/slim/comparisons[/:id]`. Endpoints that scrape or generate (`/api/search-apps`,
 `/api/analyze`, `/api/compare-competitors`) are never called; a test asserts this.
 
 Insightly reports are AI-generated summaries of a sample of public store reviews. Treat

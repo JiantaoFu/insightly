@@ -396,14 +396,14 @@ export default async (request: Request, context: Context) => {
 
 export const config: Config = {
   path: [
-    "/", "/for-teams", "/app", "/app-insights", "/shared-app-report/*", "/shared-competitor-report/*", "/share/*",
+    "/", "/for-teams", "/app", "/app-insights", "/ai-visibility", "/shared-app-report/*", "/shared-competitor-report/*", "/share/*",
     "/blog", "/blog/*", "/privacy", "/terms", "/refund", "/extension", "/index.html",
-    // bare section roots: netlify.toml's /shared-app-report/* also matches these and served
+    // bare section roots: netlify.toml's /shared-app-report/* (and /share/*) also matches these and served
     // a 200 home shell (soft 404 / duplicate); the edge answers them 404 + noindex
-    "/shared-app-report", "/shared-competitor-report",
+    "/shared-app-report", "/shared-competitor-report", "/share",
     "/login", "/account", "/chat", "/competitor-insights", "/payment-success", "/payment-cancel",
     // trailing-slash variants (Netlify matches paths exactly) so they get the 301
-    "/for-teams/", "/app/", "/app-insights/", "/blog/", "/privacy/", "/terms/", "/refund/", "/extension/", "/login/",
+    "/for-teams/", "/app/", "/app-insights/", "/ai-visibility/", "/blog/", "/privacy/", "/terms/", "/refund/", "/extension/", "/login/",
     "/shared-app-report/", "/shared-competitor-report/",
   ],
   cache: "manual",

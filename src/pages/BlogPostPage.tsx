@@ -1,15 +1,17 @@
 import React, { Suspense } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import BlogLayout from '../components/BlogLayout';
 import { blogPosts } from '../blog/Posts';
+import NotFound from './NotFound';
 
 const BlogPostPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const post = blogPosts.find(p => p.slug === slug);
 
   if (!post) {
-    // If no post is found for the slug, redirect to the main blog page or a 404 page.
-    return <Navigate to="/blog" replace />;
+    // Stay on this URL and show the 404 page. A client redirect to /blog
+    // would turn the edge's HTTP 404 into a soft 404 (blog list under this slug).
+    return <NotFound />;
   }
 
   const ContentComponent = post.component;

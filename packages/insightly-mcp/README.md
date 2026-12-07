@@ -19,14 +19,14 @@ answer linking back to the full report on insightly.top.
 * **Rate-limited.** One process, at most 20 upstream requests / 15 min by default, local
   caching, circuit breaker on 429/503 (see [Rate limits](#rate-limits-and-caching)).
 
-> Status: 0.1.0, local only (stdio). Not published to npm and not listed in any MCP directory yet.
-> The HTTP transport is experimental and for local use only; it is not offered as a hosted service.
+> Status: 0.1.0. Run it with `npx -y insightly-mcp` (stdio). The HTTP transport is experimental
+> and for local use only; this package does not offer a hosted service.
 
 ---
 
 ## Install / run
 
-Requires Node ≥ 18.17. From a checkout of this repo:
+Requires Node ≥ 18.17. Quick start: `npx -y insightly-mcp`. From a checkout of this repo:
 
 ```bash
 cd packages/insightly-mcp

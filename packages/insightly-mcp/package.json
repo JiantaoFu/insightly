@@ -29,6 +29,7 @@
     "insightly-mcp": "dist/cli.js"
   },
   "main": "dist/server.js",
+  "types": "dist/server.d.ts",
   "files": [
     "dist",
     "README.md"

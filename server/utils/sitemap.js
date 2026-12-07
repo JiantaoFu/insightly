@@ -6,7 +6,7 @@
  * a database. Wired up in server/sitemap.js.
  *
  * What is listed:
- *  - STATIC_ROUTES (home, /for-teams, /app, /app-insights, blog)
+ *  - STATIC_ROUTES (home, /for-teams, /app, /app-insights, /ai-visibility, blog)
  *  - /shared-app-report/<hash>: analysis_reports rows that are not expired AND
  *    whose storage zip exists -- via the public.sitemap_app_reports() RPC
  *    (supabase/migrations/20261006120000_*.sql), which checks storage.objects
@@ -35,6 +35,7 @@ export const STATIC_ROUTES = [
   { path: '/for-teams', changefreq: 'monthly', priority: '0.9' },
   { path: '/app', changefreq: 'monthly', priority: '0.8' },
   { path: '/app-insights', changefreq: 'daily', priority: '0.7', lastmod: 'newest-report' },
+  { path: '/ai-visibility', changefreq: 'monthly', priority: '0.6' },
   { path: '/blog', changefreq: 'weekly', priority: '0.8', lastmod: 'newest-post' },
   { path: '/blog/find-app-ideas', changefreq: 'monthly', priority: '0.7', lastmod: '2025-05-20' },
   { path: '/blog/app-review-analysis', changefreq: 'monthly', priority: '0.7', lastmod: '2025-05-27' },

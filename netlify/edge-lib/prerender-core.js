@@ -540,8 +540,12 @@ export function normalizeUrl(href) {
 // Indexable SPA pages that had no prerender: before this, their raw HTML was
 // the home page (home title, no canonical) = "Duplicate without
 // user-selected canonical". Copy mirrors the updateMetadata() calls in
-// src/pages/{Privacy,Terms,Refund}Page.tsx.
+// src/pages/{Privacy,Terms,Refund,AiVisibility}Page.tsx.
 export const STATIC_PAGES = {
+  '/ai-visibility': {
+    title: 'AI Visibility Test | Insightly',
+    description: 'See what AI assistants like Gemini know about your app — and whether they recommend it when users ask for apps in your category.',
+  },
   '/privacy': {
     title: 'Privacy Policy | Insightly',
     description: 'How Insightly collects, uses, and protects your data — including Google account info, analytics, session replay, and Stripe payments.',

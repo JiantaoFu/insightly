@@ -7,10 +7,10 @@
     "buildTag": "latest",
     "usesStandbyMode": true,
     "webServerMcpPath": "/mcp",
-    "dockerfile": "../Dockerfile",
-    "readme": "../README.md",
+    "dockerfile": "./Dockerfile",
+    "readme": "./apify-actor/README.md",
     "categories": ["MCP_SERVERS", "AI", "MARKETING"],
-    "meta": { "templateId": "ts-mcp-empty", "generatedBy": "hand-written wrapper around insightly-mcp" },
+    "meta": { "templateId": "ts-mcp-empty", "generatedBy": "hand-written wrapper around packages/insightly-mcp (monorepo build, no npm publish required)" },
     "inputSchema": {
         "title": "Actor input",
         "description": "This Actor runs as an MCP server in Standby mode. Connect an MCP client to its /mcp URL (see README); there is no run-time input.",

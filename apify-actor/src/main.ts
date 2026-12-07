@@ -1,5 +1,6 @@
 /**
- * Apify Standby Actor: pay-per-event wrapper around the insightly-mcp package.
+ * Apify Standby Actor: pay-per-event wrapper around packages/insightly-mcp
+ * (built from this monorepo via file:../packages/insightly-mcp — no npm publish).
  *
  * - Serves the six read-only Insightly tools over stateless streamable HTTP at /mcp.
  * - Charges the `tool-call` event once per call that returns status "ok".
@@ -11,8 +12,7 @@
 import { createServer as createHttpServer, IncomingMessage, ServerResponse } from 'node:http';
 import { Actor, log } from 'apify';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { createServer, InsightlyClient, InsightlyService } from 'insightly-mcp';
-import { UpstreamLimiter } from 'insightly-mcp/dist/limiter.js';
+import { createServer, InsightlyClient, InsightlyService, UpstreamLimiter } from 'insightly-mcp';
 
 await Actor.init();
 

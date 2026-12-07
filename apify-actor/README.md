@@ -23,7 +23,23 @@ URL: `https://<your-apify-username>--app-review-insights-mcp.apify.actor/mcp` wi
 { "mcpServers": { "insightly": { "url": "https://<user>--app-review-insights-mcp.apify.actor/mcp",
   "headers": { "Authorization": "Bearer <APIFY_TOKEN>" } } } }
 ```
-Prefer local and free? `npx -y insightly-mcp` (stdio, MIT).
+Prefer local and free? After the package is on npm: `npx -y insightly-mcp` (stdio, MIT). From a checkout: `npx /path/to/packages/insightly-mcp`.
+
+## Develop / push (monorepo)
+
+This Actor is built from the Insightly repo. It depends on `packages/insightly-mcp` via a `file:` path, not the npm registry, so `apify push` works before any npm publish.
+
+From the **repository root** (the directory that contains `.actor/` and `Dockerfile`):
+
+```bash
+# local run (no Apify account needed)
+cd apify-actor && npm install && npm run build
+ACTOR_WEB_SERVER_PORT=3355 node dist/main.js
+
+# deploy (after `apify login`)
+apify push
+```
+
 
 ## Pricing
 Pay per event: **$0.02 per tool call that returns data** (`status: ok`). `not_cached`, invalid input and errors are not charged.

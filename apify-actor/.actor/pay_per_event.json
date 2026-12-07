@@ -1,0 +1,7 @@
+{
+    "tool-call": {
+        "eventTitle": "Insight returned (one successful tool call)",
+        "eventDescription": "Charged once per tool call that returns data (status ok). Calls that return not_cached, invalid input or an error are free.",
+        "eventPriceUsd": 0.02
+    }
+}

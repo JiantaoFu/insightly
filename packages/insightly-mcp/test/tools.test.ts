@@ -15,7 +15,7 @@ import { A, B, C, assertNoLeak, fakeBackend, FakeBackend } from './helpers.js';
 async function setup(opts: { maxRequests?: number } = {}) {
   const be: FakeBackend = fakeBackend();
   const limiter = new UpstreamLimiter({ maxRequests: opts.maxRequests ?? 50, minGapMs: 0 });
-  const client = new InsightlyClient({ baseUrl: 'http://fixture.invalid', fetchImpl: be.fetch, limiter, log: () => {} });
+  const client = new InsightlyClient({ baseUrl: 'http://127.0.0.1:1', fetchImpl: be.fetch, limiter, log: () => {} });
   const service = new InsightlyService({ client, cacheDir: null });
   const calls: string[] = [];
   const server = createServer({ service, onCall: (t, c) => calls.push(`${t}:${c}`) });

@@ -12,6 +12,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createServer, InsightlyClient, InsightlyService, VERSION } from './server.js';
 import { UpstreamLimiter } from './limiter.js';
+import { ConfigError, resolveBaseUrl } from './config.js';
 
 const argv = process.argv.slice(2);
 const flag = (n: string) => argv.includes(`--${n}`);
@@ -22,8 +23,10 @@ const opt = (n: string, d?: string) => {
 
 if (flag('help') || flag('h')) {
   process.stderr.write(`insightly-mcp ${VERSION}
-Usage: insightly-mcp [--http] [--port 3333] [--host 127.0.0.1]
-Env:   INSIGHTLY_API_BASE           backend (default https://insightly-5iyw.onrender.com)
+Usage: insightly-mcp                       (stdio, the supported mode)
+       insightly-mcp --http [--port 3333] [--host 127.0.0.1]   (experimental, local only)
+Env:   INSIGHTLY_API_BASE_URL       backend base URL (default https://insightly-5iyw.onrender.com);
+                                    https only, http allowed for localhost; INSIGHTLY_API_BASE is a legacy alias
        INSIGHTLY_MCP_MAX_REQUESTS   upstream requests per window (default 20, hard cap 50)
        INSIGHTLY_MCP_WINDOW_MIN     window minutes (default 15, minimum 15)
        INSIGHTLY_MCP_CACHE_DIR      derived-result cache dir (default ~/.cache/insightly-mcp; "off" disables)
@@ -43,9 +46,18 @@ const cacheEnv = process.env.INSIGHTLY_MCP_CACHE_DIR;
 const cacheDir = cacheEnv === 'off' ? null : cacheEnv || join(homedir(), '.cache', 'insightly-mcp');
 const logFile = process.env.INSIGHTLY_MCP_LOG_FILE;
 
+let baseUrl: { url: string; from: string };
+try {
+  baseUrl = resolveBaseUrl(process.env);
+} catch (e) {
+  if (!(e instanceof ConfigError)) throw e;
+  process.stderr.write(`[insightly-mcp] configuration error: ${e.message}\n`);
+  process.exit(2);
+}
+
 // One limiter + client + cache per process: all sessions share the budget.
 const client = new InsightlyClient({
-  baseUrl: process.env.INSIGHTLY_API_BASE,
+  baseUrl: baseUrl.url,
   limiter: new UpstreamLimiter({ maxRequests, windowMs: windowMin * 60 * 1000 }),
 });
 const service = new InsightlyService({ client, cacheDir });
@@ -60,7 +72,7 @@ const onCall = (tool: string, clientName: string) => {
   }
 };
 
-process.stderr.write(`[insightly-mcp] ${VERSION} backend=${client.baseUrl} limit=${maxRequests}/${windowMin}min cache=${cacheDir ?? 'memory-only'}\n`);
+process.stderr.write(`[insightly-mcp] ${VERSION} backend=${client.baseUrl}${baseUrl.from === 'default' ? '' : ` (from ${baseUrl.from})`} limit=${maxRequests}/${windowMin}min cache=${cacheDir ?? 'memory-only'}\n`);
 
 if (flag('http')) {
   const port = Number(opt('port', process.env.PORT || '3333'));

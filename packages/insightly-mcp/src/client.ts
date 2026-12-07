@@ -7,7 +7,8 @@
 import { RateLimitedError, UpstreamLimiter } from './limiter.js';
 import type { UpstreamAppReport } from './insights.js';
 
-export const DEFAULT_API_BASE = 'https://insightly-5iyw.onrender.com';
+import { DEFAULT_API_BASE, validateBaseUrl } from './config.js';
+export { DEFAULT_API_BASE };
 export const VERSION = '0.1.0';
 
 export class NotCachedError extends Error {
@@ -48,7 +49,7 @@ export class InsightlyClient {
   private readonly log: (line: string) => void;
 
   constructor(o: ClientOptions = {}) {
-    this.baseUrl = (o.baseUrl || DEFAULT_API_BASE).replace(/\/+$/, '');
+    this.baseUrl = validateBaseUrl(o.baseUrl || DEFAULT_API_BASE);
     this.fetchImpl = o.fetchImpl || fetch;
     this.limiter = o.limiter || new UpstreamLimiter();
     this.timeoutMs = o.timeoutMs ?? 20000;

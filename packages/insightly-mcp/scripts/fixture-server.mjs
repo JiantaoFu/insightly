@@ -35,6 +35,12 @@ createServer((req, res) => {
   switch (u.pathname) {
     case '/api/slim/comparisons':
       return send(200, fx('comparisons-slim.json'));
+    case '/api/slim/apps': {
+      const q = (u.searchParams.get('q') || '').toLowerCase();
+      const all = fx('apps-slim.json');
+      all.results = all.results.filter((r) => `${r.appTitle} ${r.developer}`.toLowerCase().includes(q));
+      return send(200, all);
+    }
     case '/api/shared-app-report': {
       const id = u.searchParams.get('shareId');
       if (id === A) return send(200, fx('app-report.json'));

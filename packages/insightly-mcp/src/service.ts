@@ -41,9 +41,9 @@ export class InsightlyService {
   private readonly searches: TtlCache<ToolResult[]>;
   private readonly comparisons: TtlCache<ComparisonInsights>;
   private readonly comparisonList: TtlCache<ToolResult[]>;
+  /** Epoch ms until which each slim endpoint family is assumed missing (old deploy): avoids re-probing production. */
+  private readonly slimDownUntil: Record<'comparisons' | 'apps', number> = { comparisons: 0, apps: 0 };
   /** In-memory only: raw review text/identifiers per comparison, used to scrub its markdown. Never persisted. */
-  /** Epoch ms until which the slim endpoints are assumed missing (old deploy): avoids re-probing production. */
-  private slimDownUntil = 0;
   private readonly comparisonSensitive = new Map<string, { sens: SensitiveSource; exempt: string[] }>();
 
   constructor(o: ServiceOptions) {
@@ -155,17 +155,11 @@ export class InsightlyService {
       let rows = this.searches.get(key);
       let source = 'cache';
       if (!rows) {
-        const raw = await this.client.searchReports(q, limit);
-        const meta = raw.flatMap((x) => {
-          const d = (x as { appDetails?: { title?: string; developer?: string } }).appDetails;
-          return [String(d?.title ?? ''), String(d?.developer ?? '')];
-        }).filter(Boolean);
-        const detector = new LeakDetector(collectSensitive(raw), meta);
-        rows = raw.map((x) => shapeSearchRow(x)).filter((x): x is ToolResult => !!x);
-        assertSafeOutput(rows, detector);
+        rows = await this.searchApps(q, limit);
         this.searches.set(key, rows);
         source = 'insightly';
       }
+      // client-side platform filter applies on both the slim and the legacy path
       const filtered = args.platform ? rows.filter((r) => r.platform === args.platform) : rows;
       return {
         status: filtered.length ? 'ok' : 'not_cached',
@@ -177,6 +171,30 @@ export class InsightlyService {
         disclaimer: DISCLAIMER,
       };
     });
+  }
+
+  /** Slim search when the backend has it; otherwise the legacy db-analyses search (searchMode=text). */
+  private async searchApps(q: string, limit: number): Promise<ToolResult[]> {
+    if (this.slimAvailable('apps')) {
+      try {
+        const rows = (await this.client.slimApps(q, limit)).map(shapeSlimAppRow).filter((x): x is ToolResult => !!x);
+        assertSafeOutput(rows);
+        return rows;
+      } catch (e) {
+        if (!(e instanceof SlimUnavailableError)) throw e;
+        this.noteSlimMissing('apps');
+      }
+    }
+    // Legacy path: every hit carries the app's raw reviews, so shape and leak-check exactly as before.
+    const raw = await this.client.searchReports(q, limit);
+    const meta = raw.flatMap((x) => {
+      const d = (x as { appDetails?: { title?: string; developer?: string } }).appDetails;
+      return [String(d?.title ?? ''), String(d?.developer ?? '')];
+    }).filter(Boolean);
+    const detector = new LeakDetector(collectSensitive(raw), meta);
+    const rows = raw.map((x) => shapeSearchRow(x)).filter((x): x is ToolResult => !!x);
+    assertSafeOutput(rows, detector);
+    return rows;
   }
 
   async findCachedComparison(args: { query?: string }): Promise<ToolResult> {
@@ -263,13 +281,13 @@ export class InsightlyService {
     });
   }
 
-  private slimAvailable(): boolean {
-    return Date.now() >= this.slimDownUntil;
+  private slimAvailable(kind: 'comparisons' | 'apps' = 'comparisons'): boolean {
+    return Date.now() >= this.slimDownUntil[kind];
   }
 
-  private noteSlimMissing(): void {
-    this.slimDownUntil = Date.now() + 60 * 60 * 1000;
-    process.stderr.write('[insightly-mcp] slim comparison endpoints not found on this backend; using the legacy endpoints for 1 h\n');
+  private noteSlimMissing(kind: 'comparisons' | 'apps' = 'comparisons'): void {
+    this.slimDownUntil[kind] = Date.now() + 60 * 60 * 1000;
+    process.stderr.write(`[insightly-mcp] slim ${kind === 'apps' ? 'app search' : 'comparison'} endpoint not found on this backend; using the legacy endpoint for 1 h\n`);
   }
 
   /** Slim detail (1 request). Returns null when the backend has no slim endpoints (caller falls back). */
@@ -353,6 +371,27 @@ export class InsightlyService {
 export function cleanQuery(q: unknown): string {
   // db-analyses interpolates the term into a PostgREST or() filter: keep it to letters, digits, spaces, . & ' -
   return String(q ?? '').normalize('NFKC').replace(/[^\p{L}\p{N} .&'-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+
+/** Row from /api/slim/apps: only these fields are read; anything else the server might send is ignored. */
+function shapeSlimAppRow(x: unknown): ToolResult | null {
+  const r = x as { reportId?: string; appTitle?: string; developer?: string; platform?: string; storeUrl?: string; averageRating?: number; reviewsAnalyzed?: number; analyzedAt?: string };
+  const id = String(r?.reportId || '').toLowerCase();
+  if (!isReportId(id)) return null;
+  const avg = Number(r.averageRating);
+  const n = Number(r.reviewsAnalyzed);
+  const t = Date.parse(String(r.analyzedAt || ''));
+  return {
+    reportId: id,
+    reportUrl: reportUrl(id),
+    appTitle: cleanText(r.appTitle, 120),
+    developer: cleanText(r.developer, 120),
+    platform: normalizePlatform(r.platform, String(r.storeUrl || '')),
+    storeUrl: cleanStoreUrl(r.storeUrl),
+    averageRating: r.averageRating != null && Number.isFinite(avg) ? Math.round(avg * 100) / 100 : null,
+    reviewsAnalyzed: r.reviewsAnalyzed != null && Number.isFinite(n) ? n : null,
+    analyzedAt: Number.isFinite(t) ? new Date(t).toISOString() : '',
+  };
 }
 
 function shapeSearchRow(x: unknown): ToolResult | null {

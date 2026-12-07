@@ -1,0 +1,40 @@
+[insightly-mcp] slim app search endpoint not found on this backend; using the legacy endpoint for 1 h
+field differs: analyzedAt
+field differs: analyzedAt
+field differs: analyzedAt
+field differs: analyzedAt
+field differs: analyzedAt
+{
+  "reviewsInSample": 12046,
+  "usernamesInSample": 11558,
+  "queries": 11,
+  "slim": {
+    "requests": 11,
+    "paths": [
+      "/api/slim/apps"
+    ],
+    "results": 55,
+    "distinctReports": 5,
+    "textLeaks": 0,
+    "nameLeaks": 0
+  },
+  "legacy": {
+    "requests": 12,
+    "paths": [
+      "/api/slim/apps",
+      "/api/db-analyses"
+    ],
+    "results": 55,
+    "distinctReports": 5,
+    "textLeaks": 0,
+    "nameLeaks": 0
+  },
+  "sharedReports": {
+    "identical": 0,
+    "different": 5
+  }
+}
+
+NOTES: local-only check (no network). Real 50-hit /api/db-analyses sample (private, not in repo) -> REAL slim route handler -> REAL MCP service/client.
+Fake DB returns the first rows for every query, so 5 distinct reports. "field differs: analyzedAt" = slim returns ISO-8601, legacy returned the locale string; every other field identical.
+Leak check: all 6-word shingles of 12,046 real reviews and 11,558 usernames vs every find_cached_app output (11 queries x 2 modes): 0 text leaks, 0 username leaks.

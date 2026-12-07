@@ -1,0 +1,41 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name find_cached_comparison node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
+[insightly-mcp] tool find_cached_comparison (client: inspector-cli)
+[insightly-mcp] upstream GET /api/slim/comparisons?limit=30&page=1 -> 200 (14 ms; 1/20 in window)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"status\": \"ok\",\n  \"source\": \"insightly\",\n  \"count\": 1,\n  \"results\": [\n    {\n      \"comparisonId\": \"cccccccccccccccccccccccccccccccc\",\n      \"reportUrl\": \"https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc\",\n      \"apps\": [\n        {\n          \"appTitle\": \"PhotoVault Demo\",\n          \"developer\": \"Fixture Labs\",\n          \"platform\": \"android\",\n          \"storeUrl\": \"https://play.google.com/store/apps/details?id=com.fixture.photovault\"\n        },\n        {\n          \"appTitle\": \"SnapShelf Demo\",\n          \"developer\": \"Other Fixture Co\",\n          \"platform\": \"ios\",\n          \"storeUrl\": \"https://apps.apple.com/us/app/snapshelf-demo/id1234567890\"\n        }\n      ],\n      \"comparedAt\": \"2026-11-04T10:00:00.000Z\"\n    }\n  ],\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "source": "insightly",
+    "count": 1,
+    "results": [
+      {
+        "comparisonId": "cccccccccccccccccccccccccccccccc",
+        "reportUrl": "https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc",
+        "apps": [
+          {
+            "appTitle": "PhotoVault Demo",
+            "developer": "Fixture Labs",
+            "platform": "android",
+            "storeUrl": "https://play.google.com/store/apps/details?id=com.fixture.photovault"
+          },
+          {
+            "appTitle": "SnapShelf Demo",
+            "developer": "Other Fixture Co",
+            "platform": "ios",
+            "storeUrl": "https://apps.apple.com/us/app/snapshelf-demo/id1234567890"
+          }
+        ],
+        "comparedAt": "2026-11-04T10:00:00.000Z"
+      }
+    ],
+    "disclaimer": "Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."
+  },
+  "isError": false
+}

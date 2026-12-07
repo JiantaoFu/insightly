@@ -1,0 +1,21 @@
+{
+  "hitsInSample": 50,
+  "reviewsInSample": 12046,
+  "perPage": {
+    "limit=5": {
+      "legacyBytes": 191857,
+      "slimBytes": 1570,
+      "reduction": "122x",
+      "slimPerResultBytes": 314
+    },
+    "limit=50": {
+      "legacyBytes": 2869030,
+      "slimBytes": 14798,
+      "reduction": "194x",
+      "slimPerResultBytes": 296
+    }
+  }
+}
+
+find_cached_app (limit 5): db-analyses 187.4 KB -> slim 1.5 KB (122x)
+full page (limit 50):      db-analyses 2801.8 KB -> slim 14.5 KB (194x)

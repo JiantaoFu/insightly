@@ -8,7 +8,7 @@ export const B = 'b'.repeat(32);
 export const C = 'c'.repeat(32);
 
 /** Paths the server is allowed to request. Anything else fails the test. */
-export const ALLOWED_PATHS = ['/api/shared-app-report', '/api/quick-lookup', '/api/db-analyses', '/api/db-comparisons', '/api/shared-competitor-report', '/api/slim/comparisons'];
+export const ALLOWED_PATHS = ['/api/shared-app-report', '/api/quick-lookup', '/api/db-analyses', '/api/db-comparisons', '/api/shared-competitor-report', '/api/slim/comparisons', '/api/slim/apps'];
 const SLIM_DETAIL = /^\/api\/slim\/comparisons\/([0-9a-f]{32})$/i;
 
 export interface FakeBackend {
@@ -58,6 +58,12 @@ export function fakeBackend(opts: { slim?: boolean } = {}): FakeBackend {
       body = fx('search-results.json');
     } else if (u.pathname === '/api/db-comparisons') body = fx('comparisons.json');
     else if (u.pathname === '/api/slim/comparisons') body = fx('comparisons-slim.json');
+    else if (u.pathname === '/api/slim/apps') {
+      const q = (u.searchParams.get('q') || '').toLowerCase();
+      const all = fx('apps-slim.json');
+      all.results = all.results.filter((r: { appTitle: string; developer: string }) => `${r.appTitle} ${r.developer}`.toLowerCase().includes(q));
+      body = all;
+    }
     else if (detail) {
       if (detail[1] === C) body = fx('comparison-slim-detail.json');
       else [status, body] = [404, { error: 'Comparison not found', code: 'not_found' }];

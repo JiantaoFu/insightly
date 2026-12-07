@@ -4,6 +4,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 // The slim fixtures are produced by the real backend code so the contract can't drift.
 import { slimComparisonRow, slimComparisonDetail } from '../../../server/utils/comparisonSlim.js';
+import { slimAppRow } from '../../../server/utils/appSlim.js';
 mkdirSync(new URL('../test/fixtures/', import.meta.url), { recursive: true });
 
 const names = ['Quinlan Marsh', 'zoe_k_1987', 'BerryPilot', 'Ottoline V.', 'mtrain42', 'Hollis Grange', 'pixelwren', 'Dara Okon'];
@@ -171,4 +172,16 @@ writeFileSync(new URL('../test/fixtures/comparisons-slim.json', import.meta.url)
   pagination: { total: 1, page: 1, limit: 30, hasMore: false },
 }, null, 2));
 writeFileSync(new URL('../test/fixtures/comparison-slim-detail.json', import.meta.url), JSON.stringify(slimComparisonDetail(dbRow, comparisonReport), null, 2));
+
+// ---- slim app search (GET /api/slim/apps) ---------------------------------------
+const appRows = searchResults.results.map((r, i) => ({
+  hash_url: r.metadata.hashUrl, app_title: r.appDetails.title, developer: r.appDetails.developer, platform: r.metadata.platform,
+  app_url: r.metadata.appUrl, total_reviews: r.reviewsSummary.totalReviews, average_rating: r.reviewsSummary.averageRating,
+  timestamp: Date.parse('2026-11-03T09:00:00Z') - i * 3600e3,
+}));
+writeFileSync(new URL('../test/fixtures/apps-slim.json', import.meta.url), JSON.stringify({
+  query: 'fixture',
+  results: appRows.map(slimAppRow),
+  pagination: { total: appRows.length, page: 1, limit: 10, hasMore: false },
+}, null, 2));
 console.log('fixtures written');

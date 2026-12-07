@@ -1,0 +1,36 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8788 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name find_cached_app --tool-arg query=demo --tool-arg platform=ios node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8788 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
+[insightly-mcp] tool find_cached_app (client: inspector-cli)
+[insightly-mcp] upstream GET /api/slim/apps?q=demo&limit=5&page=1 -> 404 (14 ms; 1/20 in window)
+[insightly-mcp] slim app search endpoint not found on this backend; using the legacy endpoint for 1 h
+[insightly-mcp] upstream GET /api/db-analyses?search=…&limit=5&page=1&searchMode=text -> 200 (4 ms; 2/20 in window)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"status\": \"ok\",\n  \"source\": \"insightly\",\n  \"query\": \"demo\",\n  \"count\": 1,\n  \"results\": [\n    {\n      \"reportId\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n      \"reportUrl\": \"https://insightly.top/shared-app-report/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n      \"appTitle\": \"SnapShelf Demo\",\n      \"developer\": \"Other Fixture Co\",\n      \"platform\": \"ios\",\n      \"storeUrl\": \"https://apps.apple.com/us/app/snapshelf-demo/id1234567890\",\n      \"averageRating\": 3,\n      \"reviewsAnalyzed\": 40,\n      \"analyzedAt\": \"11/3/2026, 9:00:00 AM\"\n    }\n  ],\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "source": "insightly",
+    "query": "demo",
+    "count": 1,
+    "results": [
+      {
+        "reportId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "reportUrl": "https://insightly.top/shared-app-report/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "appTitle": "SnapShelf Demo",
+        "developer": "Other Fixture Co",
+        "platform": "ios",
+        "storeUrl": "https://apps.apple.com/us/app/snapshelf-demo/id1234567890",
+        "averageRating": 3,
+        "reviewsAnalyzed": 40,
+        "analyzedAt": "11/3/2026, 9:00:00 AM"
+      }
+    ],
+    "disclaimer": "Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."
+  },
+  "isError": false
+}

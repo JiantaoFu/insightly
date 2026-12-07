@@ -156,6 +156,19 @@ export class InsightlyClient {
     return body;
   }
 
+  /** Slim, derived-only cached-app search (no raw reviews). Throws SlimUnavailableError on old deploys (any 404). */
+  async slimApps(query: string, limit: number): Promise<unknown[]> {
+    const { status, body } = await this.get<{ results?: unknown[]; error?: string; code?: string }>(
+      `/api/slim/apps?q=${encodeURIComponent(query)}&limit=${limit}&page=1`,
+      { lenient404: true },
+    );
+    // The route never answers 404 itself (no match is 200 + []), so any 404 means the route is missing.
+    if (status === 404) throw new SlimUnavailableError();
+    if (status === 400 && body?.code === 'invalid_query') throw new NotCachedError('invalid', body.error || 'invalid query');
+    if (status !== 200) throw new UpstreamError(status, body?.error || `unexpected status ${status}`);
+    return Array.isArray(body.results) ? body.results : [];
+  }
+
   /** Slim, derived-only comparison list (no raw reviews). Throws SlimUnavailableError on old deploys. */
   async slimComparisons(limit = 30): Promise<unknown[]> {
     const { status, body } = await this.get<{ results?: unknown[]; error?: string }>(`/api/slim/comparisons?limit=${limit}&page=1`, { lenient404: true });

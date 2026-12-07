@@ -1,0 +1,127 @@
+
+> vite-react-typescript-starter@0.0.0 test:server
+> mocha server/tests/reportLookup.test.js server/tests/sitemap.test.js server/tests/prerenderRateLimit.test.js server/tests/geminiFallback.test.js server/tests/searchMode.test.js server/tests/comparisonSlim.test.js server/tests/appSlim.test.js
+
+
+
+  reportLookup
+    ✔ validates md5 share ids
+    ✔ row expiry ignores NULL/invalid timestamps (legacy rows)
+    ✔ real storage-js download() errors classify correctly (mock storage server)
+    storage errors
+      ✔ missing object (HTTP 400, legacy storage-api) is not_found
+      ✔ missing object (HTTP 404) is not_found
+      ✔ StorageApiError with status works too
+      ✔ 5xx / 429 / bare 400 / bucket missing / network are transient
+    decideAppReport
+      ✔ serves when storage has it
+      ✔ 410 expired only for a real old timestamp
+      ✔ 404 not_found only when storage AND db agree it is gone
+      ✔ 503 unavailable when anything is uncertain
+    decideCompetitorReport
+      ✔ maps db outcomes
+
+  sitemap
+    ✔ isMissingFunctionError / recordExpirationHours
+    filterLiveRecords
+      ✔ drops expired rows, keeps NULL timestamps, invalid hashes and dupes out, newest first
+      ✔ caps
+      ✔ toMillis
+    buildSitemapXml
+      ✔ keeps the indexed static pages and adds the report URLs
+      ✔ never lists /share/* legacy URLs
+      ✔ lastmod is the report timestamp, omitted when unknown, never "now"
+      ✔ static lastmods are real: none for deploy-only pages, newest report for /app-insights, post dates for blog
+    createSitemapService
+      ✔ lists only reports that resolve (storage-verified via the RPC)
+      ✔ falls back to the table (expiry only) when the RPC is not deployed
+      ✔ other RPC errors fail the build (no silent unverified sitemap)
+      ✔ pages past PostgREST max-rows (77ms)
+      ✔ serves cache, refreshes stale in background, keeps stale XML when refresh fails, drops removed rows
+      ✔ single-flight: concurrent first requests share one build
+
+  sitemap: noindex routes are never listed
+    ✔ drops /login (and other noindex app routes) even if passed as static routes
+
+  prerender rate limit
+    ✔ configuredSecret: unset / blank / too short means disabled
+    ✔ isValidPrerenderKey: exact match only
+    ✔ prerenderLimit env override
+    ✔ valid key on the edge read endpoints uses the separate budget (per-IP limit not consumed)
+    ✔ secret missing: header ignored, exactly the old per-IP behaviour
+    ✔ wrong key, other endpoints, non-GET: per-IP limit applies
+    ✔ never logs the secret
+    ✔ spoofed Origin: github.com no longer bypasses the per-IP limit
+    ✔ valid bypass secret header passes beyond the limit; wrong/unset secret does not
+
+  gemini fallback
+    ✔ defaults to gemini-3.6-flash and remaps deprecated 3.5-flash
+[gemini] stream model used: primary-model
+    ✔ uses primary when it succeeds
+[gemini] stream primary model primary-model failed before output ([404 Not Found] models/primary-model is not found); retrying once with fallback fallback-model
+[gemini] stream model used: fallback-model (fallback)
+    ✔ retries once with fallback when primary fails before output
+Gemini Streaming API Error: Error: stream broke
+    at file:///workspace/insightly-mcp/repo/server/tests/geminiFallback.test.js:16:38
+    at AsyncGenerator.next (<anonymous>)
+    at file:///workspace/insightly-mcp/repo/server/llmProviders.js:275:28
+    at async Object.withFallback (file:///workspace/insightly-mcp/repo/server/llmProviders.js:222:21)
+    at async Object.streamResponse (file:///workspace/insightly-mcp/repo/server/llmProviders.js:267:16)
+    at async Context.<anonymous> (file:///workspace/insightly-mcp/repo/server/tests/geminiFallback.test.js:66:11)
+    ✔ does not retry after output has started
+[gemini] generate primary model primary-model failed before output (404); retrying once with fallback fallback-model
+Gemini API Error: Error: 404
+    at Object.generateContent (file:///workspace/insightly-mcp/repo/server/tests/geminiFallback.test.js:22:50)
+    at file:///workspace/insightly-mcp/repo/server/llmProviders.js:238:48
+    at Object.withFallback (file:///workspace/insightly-mcp/repo/server/llmProviders.js:228:27)
+    at async Object.generateResponse (file:///workspace/insightly-mcp/repo/server/llmProviders.js:236:16)
+    at async Context.<anonymous> (file:///workspace/insightly-mcp/repo/server/tests/geminiFallback.test.js:75:11)
+    ✔ propagates error if fallback also fails (single retry only)
+
+  searchMode (db-analyses RAG switch)
+    ✔ only an explicit "text" is text-only
+    ✔ default behaviour for the website is unchanged: RAG runs iff ENABLE_RAG=true
+    ✔ searchMode=text never invokes the embedding path, even with ENABLE_RAG=true
+    ✔ a RAG path that would throw (embedding API down/billing) is never reached in text mode
+    ✔ db-analyses handler only reaches the embedding service through findRagCitations(searchMode)
+
+  comparisonSlim
+    ✔ slimComparisonRow keeps only id, date and app identity
+    ✔ stripRawReviewSections removes spotlight sections at any level, with their subsections
+    ✔ slimComparisonDetail has report markdown but no review fields
+    GET /api/slim/comparisons
+      ✔ returns a paginated summary list without raw reviews or appData, with cache headers
+      ✔ selects only the columns it needs and serves repeats from a 5-minute memory cache
+      ✔ clamps limit to 50 and tolerates junk paging params
+      ✔ DB failure -> 503 with code unavailable, Retry-After, no-store
+    GET /api/slim/comparisons/:id
+      ✔ returns derived detail only (report markdown minus spotlight), cacheable
+      ✔ uses the in-memory comparison cache before the DB
+      ✔ unknown / malformed id -> 404 JSON with code not_found (distinguishable from a missing route)
+      ✔ expired -> 410, DB error -> 503
+    payload size
+      synthetic payload: full 112186 B -> slim list 1097 B (102x smaller)
+      ✔ slim list is at least 20x smaller than the full db-comparisons rows
+
+  appSlim
+    ✔ slimAppRow keeps only identity, store link and two numbers
+    query cleaning
+      ✔ keeps letters, digits, space . & ' - and strips PostgREST/ilike metacharacters
+      ✔ needs at least two letters or digits
+    GET /api/slim/apps
+      ✔ returns derived fields only; no review text, usernames, appDetails/appData or description
+      ✔ is always plain-text: only analysis_reports columns, even with ENABLE_RAG=true and any searchMode
+      ✔ module has no embedding/RAG/storage dependency; index.js mounts it behind the /api rate limiter
+      ✔ inherits whatever /api limiter is mounted before it (429 after the budget)
+      ✔ ETag + Cache-Control, 304 on a conditional request
+      ✔ pagination: cap 50, junk params tolerated, hasMore/total
+      ✔ memory cache: repeats are served without the DB for 5 minutes; bounded size (176ms)
+      ✔ no match is 200 with an empty list (never 404: 404 means "route missing" to clients)
+      ✔ unusable query -> 400 invalid_query, no-store, no DB call
+      ✔ DB failure -> 503 {code:unavailable} with Retry-After and no-store
+      synthetic payload: db-analyses 60084 B -> slim 1673 B (36x smaller)
+      ✔ slim results are at least 20x smaller than the db-analyses hits they replace
+
+
+  72 passing (438ms)
+

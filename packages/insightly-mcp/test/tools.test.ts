@@ -111,13 +111,16 @@ test('invalid input never reaches the backend', async () => {
   await s.close();
 });
 
-test('search query is sanitised before it reaches the PostgREST filter', async () => {
-  const s = await setup();
-  await s.call('find_cached_app', { query: 'tinder),id.gt.0,(app_title' });
-  const q = new URL(`http://x${s.be.calls[0]}`).searchParams.get('search');
-  assert.equal(q, 'tinder id.gt.0 app title');
-  assert.ok(!/[(),]/.test(q!));
-  await s.close();
+test('search query is sanitised before it reaches the PostgREST filter (slim and legacy path)', async () => {
+  for (const [slim, path, param] of [[true, '/api/slim/apps', 'q'], [false, '/api/db-analyses', 'search']] as const) {
+    const s = await setup({ slim });
+    await s.call('find_cached_app', { query: 'tinder),id.gt.0,(app_title' });
+    const url = new URL(`http://x${s.be.calls.find((c) => c.startsWith(path))}`);
+    const q = url.searchParams.get(param);
+    assert.equal(q, 'tinder id.gt.0 app title');
+    assert.ok(!/[(),]/.test(q!));
+    await s.close();
+  }
 });
 
 test('cache first: repeated calls do not hit the backend again', async () => {
@@ -143,11 +146,15 @@ test('429 from backend: rate_limited, and the circuit stops further upstream cal
   await s.close();
 });
 
-test('503 from backend is treated like 429', async () => {
+test('503 from backend is treated like 429 (slim and legacy search)', async () => {
   const s = await setup();
-  s.be.override.set('/api/db-analyses', () => [503, 'Service Unavailable']);
+  s.be.override.set('/api/slim/apps', () => [503, { code: 'unavailable' }, { 'retry-after': '60' }]);
   assert.equal((await s.call('find_cached_app', { query: 'PhotoVault' })).status, 'rate_limited');
   await s.close();
+  const l = await setup({ slim: false });
+  l.be.override.set('/api/db-analyses', () => [503, 'Service Unavailable']);
+  assert.equal((await l.call('find_cached_app', { query: 'PhotoVault' })).status, 'rate_limited');
+  await l.close();
 });
 
 test('client-side cap: requests beyond the window budget are refused without calling upstream', async () => {

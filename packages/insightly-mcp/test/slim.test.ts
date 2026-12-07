@@ -1,4 +1,4 @@
-/** Slim comparison endpoints, fallback to the legacy ones, and the searchMode=text guarantee. */
+/** Slim comparison + app-search endpoints, fallback to the legacy ones, and the searchMode=text guarantee. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -137,8 +137,8 @@ test('payload: slim comparison responses are far smaller than the legacy ones (f
 
 // ---------------------------------------------------------------- searchMode ----
 
-test('every db-analyses search sends searchMode=text; a backend that would embed otherwise runs 0 embeddings', async () => {
-  const s = await setup();
+test('legacy path: every db-analyses search sends searchMode=text; a backend that would embed otherwise runs 0 embeddings', async () => {
+  const s = await setup({ slim: false });
   for (const q of ['PhotoVault', 'snap shelf', 'tinder']) await s.call('find_cached_app', { query: q });
   const searches = s.be.calls.filter((c) => c.startsWith('/api/db-analyses'));
   assert.equal(searches.length, 3);
@@ -153,10 +153,10 @@ test('control: the fake backend does count a search without searchMode=text as a
   assert.equal(be.embeddingCalls(), 1);
 });
 
-test('searchMode cannot be overridden through the query text', async () => {
-  const s = await setup();
+test('legacy path: searchMode cannot be overridden through the query text', async () => {
+  const s = await setup({ slim: false });
   await s.call('find_cached_app', { query: 'x&searchMode=auto' });
-  const u = new URL(`http://x${s.be.calls[0]}`);
+  const u = new URL(`http://x${s.be.calls.find((c) => c.startsWith('/api/db-analyses'))}`);
   assert.deepEqual(u.searchParams.getAll('searchMode'), ['text']);
   await s.close();
 });
@@ -175,4 +175,128 @@ test('blind detector (no raw reviews): comparison markdown with attributed quote
   const c = comparisonInsights(md, new LeakDetector({ reviewTexts: [], identifiers: [] }, ['X']));
   assert.deepEqual(c.apps[0].negativeThemes, []);
   assert.equal(c.verdict, 'Ship fixes');
+});
+
+// ------------------------------------------------------------- slim app search ----
+
+test('slim app search: find_cached_app is ONE request to /api/slim/apps; db-analyses is never called', async () => {
+  const s = await setup();
+  const r = await s.call('find_cached_app', { query: 'PhotoVault' });
+  assert.equal(r.status, 'ok');
+  assert.equal(r.source, 'insightly');
+  const hit = (r.results as Record<string, unknown>[])[0];
+  assert.deepEqual(Object.keys(hit).sort(), ['analyzedAt', 'appTitle', 'averageRating', 'developer', 'platform', 'reportId', 'reportUrl', 'reviewsAnalyzed', 'storeUrl']);
+  assert.equal(hit.reportId, 'a'.repeat(32));
+  assert.equal(hit.reportUrl, `https://insightly.top/shared-app-report/${'a'.repeat(32)}`);
+  assert.equal(hit.storeUrl, 'https://play.google.com/store/apps/details?id=com.fixture.photovault');
+  assert.equal(hit.averageRating, 2.6);
+  assert.equal(hit.reviewsAnalyzed, 40);
+  assert.equal(s.be.calls.length, 1);
+  assert.match(s.be.calls[0], /^\/api\/slim\/apps\?q=PhotoVault&limit=5&page=1$/);
+  assert.equal(s.be.embeddingCalls(), 0);
+  await s.close();
+});
+
+test('slim app search: platform filter stays client-side; results are cached', async () => {
+  const s = await setup();
+  const ios = await s.call('find_cached_app', { query: 'demo', platform: 'ios' });
+  assert.deepEqual((ios.results as { appTitle: string }[]).map((x) => x.appTitle), ['SnapShelf Demo']);
+  const android = await s.call('find_cached_app', { query: 'demo', platform: 'android' });
+  assert.deepEqual((android.results as { appTitle: string }[]).map((x) => x.appTitle), ['PhotoVault Demo']);
+  assert.equal(android.source, 'cache');
+  assert.equal(s.be.calls.length, 1);
+  const none = await s.call('find_cached_app', { query: 'demo', platform: 'ios', limit: 5 });
+  assert.equal(none.status, 'ok');
+  await s.close();
+});
+
+test('slim app search: no match is not_cached (200 + [] from the backend), not a fallback', async () => {
+  const s = await setup();
+  const r = await s.call('find_cached_app', { query: 'zzzzz nothing' });
+  assert.equal(r.status, 'not_cached');
+  assert.equal(s.be.calls.length, 1);
+  await s.close();
+});
+
+test('slim app search: extra raw-review fields in the response are ignored, never forwarded', async () => {
+  const s = await setup();
+  const raw = fx('app-report.json').appDetails.reviews;
+  s.be.override.set('/api/slim/apps', () => [200, { results: [{
+    reportId: 'a'.repeat(32), appTitle: 'PhotoVault Demo', developer: 'Fixture Labs', platform: 'android', storeUrl: 'https://play.google.com/store/apps/details?id=a.b',
+    averageRating: 3, reviewsAnalyzed: 4, analyzedAt: '2026-11-03T00:00:00Z', reviews: raw, appDetails: { reviews: raw }, userName: 'zoe_k_1987', text: raw[0].text,
+  }] }]);
+  const r = await s.call('find_cached_app', { query: 'photovault' });
+  assert.equal(r.status, 'ok');
+  assert.equal((r.results as unknown[]).length, 1);
+  await s.close();
+});
+
+test('slim app search: backend 400 invalid_query -> invalid_input', async () => {
+  const s = await setup();
+  s.be.override.set('/api/slim/apps', () => [400, { error: 'q must contain at least 2 letters or digits', code: 'invalid_query' }]);
+  assert.equal((await s.call('find_cached_app', { query: 'PhotoVault' })).status, 'invalid_input');
+  await s.close();
+});
+
+test('old deploy (slim apps route 404s as HTML): falls back to db-analyses with searchMode=text and the same rows', async () => {
+  const slim = await setup();
+  const old = await setup({ slim: false });
+  const a = await slim.call('find_cached_app', { query: 'PhotoVault' });
+  const b = await old.call('find_cached_app', { query: 'PhotoVault' });
+  assert.equal(b.status, 'ok');
+  const pick = (r: Record<string, unknown>) => (r.results as Record<string, unknown>[]).map((x) => ({ id: x.reportId, t: x.appTitle, d: x.developer, p: x.platform, u: x.storeUrl, n: x.reviewsAnalyzed }));
+  // the fixture legacy handler ignores the search term and returns every report; the slim one filters, so compare the shared ids
+  const ids = new Set(pick(a).map((x) => x.id));
+  assert.ok(ids.size > 0);
+  assert.deepEqual(pick(b).filter((x) => ids.has(x.id)), pick(a));
+  assert.equal(old.be.calls.length, 2);
+  assert.match(old.be.calls[0], /^\/api\/slim\/apps\?q=PhotoVault.* \[slim missing\]$/);
+  assert.match(old.be.calls[1], /^\/api\/db-analyses\?search=PhotoVault&limit=5&page=1&searchMode=text$/);
+  assert.equal(old.be.embeddingCalls(), 0);
+  await slim.close(); await old.close();
+});
+
+test('fallback keeps client-side filtering and probes the slim app route only once per hour', async () => {
+  const s = await setup({ slim: false });
+  const ios = await s.call('find_cached_app', { query: 'demo', platform: 'ios' });
+  assert.deepEqual((ios.results as { appTitle: string }[]).map((x) => x.appTitle), ['SnapShelf Demo']);
+  await s.call('find_cached_app', { query: 'photo' });
+  await s.call('find_cached_app', { query: 'shelf' });
+  assert.equal(s.be.calls.filter((c) => c.includes('/api/slim/apps')).length, 1);
+  assert.equal(s.be.calls.filter((c) => c.startsWith('/api/db-analyses')).length, 3);
+  await s.close();
+});
+
+test('apps and comparisons are probed independently (a deploy may have one but not the other)', async () => {
+  const s = await setup();
+  s.be.override.set('/api/slim/apps', () => [404, '<html>Cannot GET</html>']);
+  const r = await s.call('find_cached_app', { query: 'PhotoVault' });
+  assert.equal(r.status, 'ok', 'fell back to db-analyses');
+  const c = await s.call('find_cached_comparison', {});
+  assert.equal(c.status, 'ok');
+  assert.ok(s.be.calls.some((x) => x.startsWith('/api/slim/comparisons?')), 'comparisons still use their slim route');
+  assert.ok(!s.be.calls.some((x) => x.startsWith('/api/db-comparisons')));
+  await s.close();
+});
+
+test('slim app search 429/503 trips the circuit breaker; no fallback request is sent', async () => {
+  const s = await setup();
+  s.be.override.set('/api/slim/apps', () => [429, { error: 'Too many requests' }, { 'retry-after': '120' }]);
+  assert.equal((await s.call('find_cached_app', { query: 'PhotoVault' })).status, 'rate_limited');
+  assert.equal((await s.call('find_cached_app', { query: 'other thing' })).status, 'rate_limited');
+  assert.equal((await s.call('get_sentiment_trend', { reportId: 'a'.repeat(32) })).status, 'rate_limited');
+  assert.equal(s.be.calls.length, 1);
+  await s.close();
+});
+
+test('payload: slim search vs legacy search on fixtures', async () => {
+  const slim = await setup();
+  await slim.call('find_cached_app', { query: 'demo' });
+  const legacy = await setup({ slim: false });
+  await legacy.call('find_cached_app', { query: 'demo' });
+  const sb = slim.be.bytes.get('/api/slim/apps') ?? 0;
+  const lb = legacy.be.bytes.get('/api/db-analyses') ?? 0;
+  console.log(`# fixtures payload (find_cached_app): legacy ${lb} B -> slim ${sb} B`);
+  assert.ok(sb * 10 < lb, `${sb} vs ${lb}`);
+  await slim.close(); await legacy.close();
 });

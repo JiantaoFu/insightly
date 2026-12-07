@@ -1,0 +1,18 @@
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/measure-local-backend.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/mocha-appSlim.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/mocha-test-server.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/npm-test-mcp.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/offline-real-sample-check.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/01-stdio-tools-list.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/02-stdio-find_cached_app-slim.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/03-stdio-find_cached_app-slim-platform-ios.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/04-stdio-find_cached_app-slim-not-cached.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/05-stdio-find_cached_app-slim-off-fallback.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/06-stdio-find_cached_app-slim-off-fallback-platform-ios.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/07-stdio-get_sentiment_trend.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/08-stdio-find_cached_comparison.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/09-stdio-compare_apps.txt
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/20-fixture-server-slim-on.log
+clean  /workspace/handoffs/insightly_mcp_2026-12/evidence/slim-search/inspector-cli/21-fixture-server-slim-off.log
+clean  README.md
+LEAK  test/fixtures/app-report.json  text:please add a way to lock | text:every time i open the editor | text:they doubl

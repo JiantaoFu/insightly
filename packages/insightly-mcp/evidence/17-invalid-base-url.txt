@@ -1,0 +1,9 @@
+$ INSIGHTLY_API_BASE_URL=http://evil.example.com node dist/cli.js < /dev/null
+[insightly-mcp] configuration error: INSIGHTLY_API_BASE_URL must use https; plain http is only allowed for localhost / 127.0.0.1 / [::1] (got host "evil.example.com")
+[exit 2]
+$ INSIGHTLY_API_BASE_URL=https://user:pw@example.com node dist/cli.js < /dev/null
+[insightly-mcp] configuration error: INSIGHTLY_API_BASE_URL must not contain credentials
+[exit 2]
+$ INSIGHTLY_API_BASE_URL=ftp://x node dist/cli.js < /dev/null
+[insightly-mcp] configuration error: INSIGHTLY_API_BASE_URL must use https (or http for localhost); got "ftp:"
+[exit 2]

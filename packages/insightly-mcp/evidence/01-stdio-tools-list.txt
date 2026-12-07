@@ -1,0 +1,1086 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/list node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
+{
+  "tools": [
+    {
+      "name": "find_cached_app",
+      "title": "Find a cached Insightly app report",
+      "description": "Search Insightly's already-analyzed apps by app name or developer. Returns report ids for the other tools. Cached data only (no store scraping).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60,
+            "description": "App name or developer, e.g. \"Tinder\""
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Max results (default 5)"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_cached",
+              "invalid_input",
+              "rate_limited",
+              "blocked",
+              "error"
+            ],
+            "description": "ok = data returned; not_cached = Insightly has no cached report (no analysis is started); rate_limited = client-side or upstream limit, retry later"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "insightly"
+            ],
+            "description": "cache = served from local cache, no upstream request"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reportId": {
+                  "type": "string",
+                  "description": "Insightly report id (32 hex chars)"
+                },
+                "reportUrl": {
+                  "type": "string",
+                  "description": "Public Insightly report page"
+                },
+                "appTitle": {
+                  "type": "string"
+                },
+                "developer": {
+                  "type": "string"
+                },
+                "platform": {
+                  "type": "string",
+                  "enum": [
+                    "ios",
+                    "android",
+                    "unknown"
+                  ]
+                },
+                "storeUrl": {
+                  "type": "string",
+                  "description": "Official store URL of the app"
+                },
+                "averageRating": {
+                  "type": "number"
+                },
+                "reviewsAnalyzed": {
+                  "type": "number"
+                },
+                "analyzedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reportId",
+                "reportUrl",
+                "analyzedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_sentiment_trend",
+      "title": "Sentiment trend for an app",
+      "description": "Rating distribution, positive/negative share and the trend over time (per day/week/month) for the reviews Insightly sampled, plus the report's trend observations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "description": "Insightly report id from find_cached_app (preferred; no lookup quota used)"
+          },
+          "storeUrl": {
+            "type": "string",
+            "description": "App Store (apps.apple.com) or Google Play (play.google.com) URL; resolved against cached reports only"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_cached",
+              "invalid_input",
+              "rate_limited",
+              "blocked",
+              "error"
+            ],
+            "description": "ok = data returned; not_cached = Insightly has no cached report (no analysis is started); rate_limited = client-side or upstream limit, retry later"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "insightly"
+            ],
+            "description": "cache = served from local cache, no upstream request"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string"
+          },
+          "app": {
+            "type": "object",
+            "properties": {
+              "reportId": {
+                "type": "string",
+                "description": "Insightly report id (32 hex chars)"
+              },
+              "reportUrl": {
+                "type": "string",
+                "description": "Public Insightly report page"
+              },
+              "appTitle": {
+                "type": "string"
+              },
+              "developer": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string",
+                "enum": [
+                  "ios",
+                  "android",
+                  "unknown"
+                ]
+              },
+              "storeUrl": {
+                "type": "string",
+                "description": "Official store URL of the app"
+              }
+            },
+            "required": [
+              "reportId",
+              "reportUrl"
+            ],
+            "additionalProperties": false
+          },
+          "storeUrl": {
+            "type": "string"
+          },
+          "trend": {
+            "type": "object",
+            "properties": {
+              "granularity": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month"
+                ]
+              },
+              "reviewsAnalyzed": {
+                "type": "number"
+              },
+              "averageRating": {
+                "type": "number"
+              },
+              "ratingDistribution": {
+                "type": "object",
+                "properties": {
+                  "1": {
+                    "type": "number"
+                  },
+                  "2": {
+                    "type": "number"
+                  },
+                  "3": {
+                    "type": "number"
+                  },
+                  "4": {
+                    "type": "number"
+                  },
+                  "5": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "additionalProperties": false
+              },
+              "positivePct": {
+                "type": "number",
+                "description": "% of sampled reviews rated 4-5"
+              },
+              "neutralPct": {
+                "type": "number"
+              },
+              "negativePct": {
+                "type": "number",
+                "description": "% of sampled reviews rated 1-2"
+              },
+              "firstReviewAt": {
+                "type": "string"
+              },
+              "lastReviewAt": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "improving",
+                  "declining",
+                  "stable",
+                  "insufficient_data"
+                ]
+              },
+              "changeInAvgRating": {
+                "type": "number",
+                "description": "newer half minus older half of the sample"
+              },
+              "buckets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "period": {
+                      "type": "string"
+                    },
+                    "reviewCount": {
+                      "type": "number"
+                    },
+                    "averageRating": {
+                      "type": "number"
+                    },
+                    "positivePct": {
+                      "type": "number"
+                    },
+                    "negativePct": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "period",
+                    "reviewCount",
+                    "averageRating",
+                    "positivePct",
+                    "negativePct"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "granularity",
+              "reviewsAnalyzed",
+              "ratingDistribution",
+              "positivePct",
+              "neutralPct",
+              "negativePct",
+              "direction",
+              "buckets"
+            ],
+            "additionalProperties": false
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "category",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_complaint_categories",
+      "title": "Complaint categories for an app",
+      "description": "Ranked user pain-point categories from the cached Insightly report, each with a short paraphrased summary and a rough count of matching 1-2 star reviews.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "description": "Insightly report id from find_cached_app (preferred; no lookup quota used)"
+          },
+          "storeUrl": {
+            "type": "string",
+            "description": "App Store (apps.apple.com) or Google Play (play.google.com) URL; resolved against cached reports only"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_cached",
+              "invalid_input",
+              "rate_limited",
+              "blocked",
+              "error"
+            ],
+            "description": "ok = data returned; not_cached = Insightly has no cached report (no analysis is started); rate_limited = client-side or upstream limit, retry later"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "insightly"
+            ],
+            "description": "cache = served from local cache, no upstream request"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string"
+          },
+          "app": {
+            "type": "object",
+            "properties": {
+              "reportId": {
+                "type": "string",
+                "description": "Insightly report id (32 hex chars)"
+              },
+              "reportUrl": {
+                "type": "string",
+                "description": "Public Insightly report page"
+              },
+              "appTitle": {
+                "type": "string"
+              },
+              "developer": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string",
+                "enum": [
+                  "ios",
+                  "android",
+                  "unknown"
+                ]
+              },
+              "storeUrl": {
+                "type": "string",
+                "description": "Official store URL of the app"
+              }
+            },
+            "required": [
+              "reportId",
+              "reportUrl"
+            ],
+            "additionalProperties": false
+          },
+          "storeUrl": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "approxMentions": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "rank",
+                "category",
+                "summary"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mentionBasis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_feature_requests",
+      "title": "Feature requests for an app",
+      "description": "Most-requested features from the cached Insightly report (paraphrased, no quotes).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "description": "Insightly report id from find_cached_app (preferred; no lookup quota used)"
+          },
+          "storeUrl": {
+            "type": "string",
+            "description": "App Store (apps.apple.com) or Google Play (play.google.com) URL; resolved against cached reports only"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_cached",
+              "invalid_input",
+              "rate_limited",
+              "blocked",
+              "error"
+            ],
+            "description": "ok = data returned; not_cached = Insightly has no cached report (no analysis is started); rate_limited = client-side or upstream limit, retry later"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "insightly"
+            ],
+            "description": "cache = served from local cache, no upstream request"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string"
+          },
+          "app": {
+            "type": "object",
+            "properties": {
+              "reportId": {
+                "type": "string",
+                "description": "Insightly report id (32 hex chars)"
+              },
+              "reportUrl": {
+                "type": "string",
+                "description": "Public Insightly report page"
+              },
+              "appTitle": {
+                "type": "string"
+              },
+              "developer": {
+                "type": "string"
+              },
+              "platform": {
+                "type": "string",
+                "enum": [
+                  "ios",
+                  "android",
+                  "unknown"
+                ]
+              },
+              "storeUrl": {
+                "type": "string",
+                "description": "Official store URL of the app"
+              }
+            },
+            "required": [
+              "reportId",
+              "reportUrl"
+            ],
+            "additionalProperties": false
+          },
+          "storeUrl": {
+            "type": "string"
+          },
+          "featureRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "feature": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "subItems": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "rank",
+                "feature",
+                "summary",
+                "subItems"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "find_cached_comparison",
+      "title": "Find a cached competitor comparison",
+      "description": "List Insightly's cached head-to-head competitor comparisons, optionally filtered by app name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "Filter by app name"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_cached",
+              "invalid_input",
+              "rate_limited",
+              "blocked",
+              "error"
+            ],
+            "description": "ok = data returned; not_cached = Insightly has no cached report (no analysis is started); rate_limited = client-side or upstream limit, retry later"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "insightly"
+            ],
+            "description": "cache = served from local cache, no upstream request"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "comparisonId": {
+                  "type": "string"
+                },
+                "reportUrl": {
+                  "type": "string"
+                },
+                "apps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "appTitle": {
+                        "type": "string"
+                      },
+                      "developer": {
+                        "type": "string"
+                      },
+                      "platform": {
+                        "type": "string",
+                        "enum": [
+                          "ios",
+                          "android",
+                          "unknown"
+                        ]
+                      },
+                      "storeUrl": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "appTitle",
+                      "developer",
+                      "platform",
+                      "storeUrl"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "comparedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "comparisonId",
+                "reportUrl",
+                "apps",
+                "comparedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "compare_apps",
+      "title": "Compare competing apps",
+      "description": "Either (a) a cached Insightly comparison (comparisonId): per-app sentiment and themes, ranked cross-app pain-point clusters, opportunity scores and verdict; or (b) a side-by-side of 2-5 cached app reports (reportIds).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "comparisonId": {
+            "type": "string",
+            "description": "From find_cached_comparison"
+          },
+          "reportIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 5,
+            "description": "2-5 report ids from find_cached_app"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_cached",
+              "invalid_input",
+              "rate_limited",
+              "blocked",
+              "error"
+            ],
+            "description": "ok = data returned; not_cached = Insightly has no cached report (no analysis is started); rate_limited = client-side or upstream limit, retry later"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "insightly"
+            ],
+            "description": "cache = served from local cache, no upstream request"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "comparisonId": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string"
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "appTitle": {
+                  "type": "string"
+                },
+                "sentiment": {
+                  "type": "string"
+                },
+                "positiveThemes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "negativeThemes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "appTitle",
+                "sentiment",
+                "positiveThemes",
+                "negativeThemes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "painPointClusters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "affectedApps": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rank",
+                "category",
+                "affectedApps"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "opportunities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "frequency": {
+                  "type": "number"
+                },
+                "severity": {
+                  "type": "number"
+                },
+                "coverage": {
+                  "type": "number"
+                },
+                "score": {
+                  "type": "number"
+                },
+                "affectedApps": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "rank",
+                "category",
+                "affectedApps"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "perApp": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "app": {
+                  "type": "object",
+                  "properties": {
+                    "reportId": {
+                      "type": "string",
+                      "description": "Insightly report id (32 hex chars)"
+                    },
+                    "reportUrl": {
+                      "type": "string",
+                      "description": "Public Insightly report page"
+                    },
+                    "appTitle": {
+                      "type": "string"
+                    },
+                    "developer": {
+                      "type": "string"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "enum": [
+                        "ios",
+                        "android",
+                        "unknown"
+                      ]
+                    },
+                    "storeUrl": {
+                      "type": "string",
+                      "description": "Official store URL of the app"
+                    }
+                  },
+                  "required": [
+                    "reportId",
+                    "reportUrl"
+                  ],
+                  "additionalProperties": false
+                },
+                "status": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "averageRating": {
+                  "type": "number"
+                },
+                "reviewsAnalyzed": {
+                  "type": "number"
+                },
+                "ratingDistribution": {
+                  "type": "object",
+                  "properties": {
+                    "1": {
+                      "type": "number"
+                    },
+                    "2": {
+                      "type": "number"
+                    },
+                    "3": {
+                      "type": "number"
+                    },
+                    "4": {
+                      "type": "number"
+                    },
+                    "5": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  "additionalProperties": false
+                },
+                "positivePct": {
+                  "type": "number"
+                },
+                "negativePct": {
+                  "type": "number"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "topComplaintCategories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "topFeatureRequests": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "app"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}
+
+[exit 0]

@@ -1,0 +1,23 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE_URL=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name find_cached_app --tool-arg query=zzzz nothing node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 (from INSIGHTLY_API_BASE_URL) limit=20/15min cache=memory-only
+[insightly-mcp] tool find_cached_app (client: inspector-cli)
+[insightly-mcp] upstream GET /api/slim/apps?q=zzzz%20nothing&limit=5&page=1 -> 200 (14 ms; 1/20 in window)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"status\": \"not_cached\",\n  \"source\": \"insightly\",\n  \"query\": \"zzzz nothing\",\n  \"count\": 0,\n  \"results\": [],\n  \"message\": \"No cached Insightly report matches \\\"zzzz nothing\\\". Insightly has no cached report for this app yet. This read-only server never starts new analyses; a human can request one at https://insightly.top/app (paid, $1).\",\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "status": "not_cached",
+    "source": "insightly",
+    "query": "zzzz nothing",
+    "count": 0,
+    "results": [],
+    "message": "No cached Insightly report matches \"zzzz nothing\". Insightly has no cached report for this app yet. This read-only server never starts new analyses; a human can request one at https://insightly.top/app (paid, $1).",
+    "disclaimer": "Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."
+  },
+  "isError": false
+}

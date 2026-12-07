@@ -1,0 +1,24 @@
+
+
+  appSlim
+    ✔ slimAppRow keeps only identity, store link and two numbers
+    query cleaning
+      ✔ keeps letters, digits, space . & ' - and strips PostgREST/ilike metacharacters
+      ✔ needs at least two letters or digits
+    GET /api/slim/apps
+      ✔ returns derived fields only; no review text, usernames, appDetails/appData or description
+      ✔ is always plain-text: only analysis_reports columns, even with ENABLE_RAG=true and any searchMode
+      ✔ module has no embedding/RAG/storage dependency; index.js mounts it behind the /api rate limiter
+      ✔ inherits whatever /api limiter is mounted before it (429 after the budget)
+      ✔ ETag + Cache-Control, 304 on a conditional request
+      ✔ pagination: cap 50, junk params tolerated, hasMore/total
+      ✔ memory cache: repeats are served without the DB for 5 minutes; bounded size (208ms)
+      ✔ no match is 200 with an empty list (never 404: 404 means "route missing" to clients)
+      ✔ unusable query -> 400 invalid_query, no-store, no DB call
+      ✔ DB failure -> 503 {code:unavailable} with Retry-After and no-store
+      synthetic payload: db-analyses 60084 B -> slim 1673 B (36x smaller)
+      ✔ slim results are at least 20x smaller than the db-analyses hits they replace
+
+
+  14 passing (309ms)
+

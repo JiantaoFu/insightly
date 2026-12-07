@@ -28,6 +28,9 @@ import { supabase } from './supabaseClient.js';
 import { generateSitemap, initializeSitemap, getSitemapMeta } from './sitemap.js';
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/generative-ai';
 import { embeddingService } from './services/EmbeddingService.js'
+import { findRagCitations } from './utils/searchMode.js'
+import { registerSlimComparisonRoutes } from './utils/comparisonSlim.js'
+import { registerSlimAppRoutes } from './utils/appSlim.js'
 import { getPanelStatus, cooldownStatus, markRunStarted, clientIpFromRequest, startAiVisibilityJob, getAiVisibilityJob } from './services/aiVisibility.js';
 import { GEO_APP_CACHE_DAYS, isFreshRecord, planAppRun, buildGeoRecord, loadGeoRecord, saveGeoRecord } from './services/appGeo.js';
 import { availableFunctions, functionDeclarations } from './functions.js';
@@ -1201,7 +1204,7 @@ async function performTraditionalSearch(search, sortBy, sortOrder, offset, limit
 
 app.get('/api/db-analyses', async (req, res) => {
   try {
-    const { page = 1, limit = DEFAULT_DB_QUERY_LIMIT, sortBy = 'timestamp', sortOrder = 'desc', search = '' } = req.query;
+    const { page = 1, limit = DEFAULT_DB_QUERY_LIMIT, sortBy = 'timestamp', sortOrder = 'desc', search = '', searchMode } = req.query;
     const safeLimit = Math.min(parseInt(limit), MAX_DB_QUERY_LIMIT);
     const offset = (page - 1) * safeLimit;
 
@@ -1216,9 +1219,12 @@ app.get('/api/db-analyses', async (req, res) => {
     let count;
 
     if (search) {
-      if (process.env.ENABLE_RAG === 'true') {
+      // searchMode=text is a server-side guarantee that no embedding is computed
+      // (used by the MCP server); without it behaviour is unchanged.
+      const ragCitations = await findRagCitations({ search, searchMode, ragSearch: performRagSearch });
+      if (ragCitations !== null) {
         // Use RAG search first
-        const { citations } = await performRagSearch(search, { write: () => {} });
+        const citations = ragCitations;
 
         if (citations && citations.length > 0) {
           // Get hashUrls from citations
@@ -1412,6 +1418,16 @@ app.get('/api/db-comparisons', async (req, res) => {
     });
   }
 });
+
+// Slim, derived-only comparison endpoints (no raw reviews / appData) for the MCP server.
+registerSlimComparisonRoutes(app, {
+  supabase,
+  comparisonCache,
+  expirationMs: RECORD_EXPIRATION_HOURS * 60 * 60 * 1000,
+});
+
+// Slim, derived-only app search (DB columns only, always plain-text, no storage reads) for the MCP server.
+registerSlimAppRoutes(app, { supabase });
 
 // Add after existing routes
 app.get('/api/share-app-report', async (req, res) => {

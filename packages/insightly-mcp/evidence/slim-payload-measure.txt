@@ -1,0 +1,44 @@
+{
+  "comparisonsInSample": 3,
+  "apps": [
+    "Google Photos: Backup & Edit",
+    "Amazon Photos: Photo & Video",
+    "Spotify: Music and Podcasts",
+    "Netflix",
+    "Google Photos",
+    "Dropbox: Secure Cloud Storage"
+  ],
+  "legacy": {
+    "dbComparisonsListBytes": 147790,
+    "perComparisonBytes": 49263,
+    "sharedCompetitorReportBytes": 14364
+  },
+  "slim": {
+    "listBytes": 1396,
+    "listCacheControl": "public, max-age=300, stale-while-revalidate=600",
+    "detailBytes": 14810,
+    "detailCacheControl": "public, max-age=3600, stale-while-revalidate=86400"
+  },
+  "mcpFlow": {
+    "find_cached_comparison": {
+      "legacyBytes": 147790,
+      "slimBytes": 1396,
+      "reduction": "106x"
+    },
+    "compare_apps_by_id": {
+      "legacyBytes": 162154,
+      "slimBytes": 14810,
+      "reduction": "11x",
+      "legacyRequests": 2,
+      "slimRequests": 1
+    }
+  },
+  "projection24Comparisons": {
+    "legacyListBytesApprox": 1182320,
+    "slimListBytesApprox": 11168
+  }
+}
+
+list (3 comparisons): legacy 144.3 KB -> slim 1.4 KB (106x)
+compare_apps by id: legacy 158.4 KB in 2 requests -> slim 14.5 KB in 1 request
+projected for all 24 comparisons: legacy list ~1154.6 KB -> slim list ~10.9 KB

@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "comparisonId": "cccccccccccccccccccccccccccccccc",
+      "comparedAt": "2026-11-04T10:00:00.000Z",
+      "apps": [
+        {
+          "name": "PhotoVault Demo",
+          "developer": "Fixture Labs",
+          "platform": "android",
+          "url": "https://play.google.com/store/apps/details?id=com.fixture.photovault&hl=en&gl=us"
+        },
+        {
+          "name": "SnapShelf Demo",
+          "developer": "Other Fixture Co",
+          "platform": "ios",
+          "url": "https://apps.apple.com/us/app/snapshelf-demo/id1234567890?uo=4"
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "total": 1,
+    "page": 1,
+    "limit": 30,
+    "hasMore": false
+  }
+}

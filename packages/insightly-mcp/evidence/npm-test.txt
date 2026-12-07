@@ -1,0 +1,67 @@
+
+> insightly-mcp@0.1.0 test
+> node --import tsx --test test/*.test.ts
+
+✔ default is the direct Render URL (1.198587ms)
+✔ INSIGHTLY_API_BASE_URL overrides; legacy INSIGHTLY_API_BASE still works; new name wins (0.390953ms)
+✔ https is accepted anywhere; http only for localhost (0.806138ms)
+✔ credentials, query strings and fragments are rejected; trailing slashes and path prefixes normalised (0.228ms)
+✔ error messages name the variable and never echo more than 80 chars (0.305447ms)
+✔ the client validates too (programmatic use) (0.296433ms)
+✔ CLI: an invalid INSIGHTLY_API_BASE_URL exits 2 before touching the network; a valid one is logged (833.924297ms)
+✔ sentimentTrend: distribution, percentages, weekly buckets, improving direction (6.554346ms)
+✔ sentimentTrend: empty / undated input (0.270528ms)
+✔ complaintCategories: labels kept, quotes/names/verbatim removed (131.018783ms)
+✔ featureRequests: labels, summaries and sub-items (6.567017ms)
+✔ trendObservations: names scrubbed, quotes removed (4.565753ms)
+✔ comparisonInsights: table, clusters, opportunities, verdict; Raw Review Spotlight skipped (144.605085ms)
+✔ even without raw reviews, quotes are removed from comparison output (1.295273ms)
+✔ limiter: defaults are 20 requests / 15 min with a 2 s gap (1.053777ms)
+✔ limiter: enforces min gap by sleeping, then window cap by failing fast (1.812392ms)
+✔ limiter: requests are serialised (never two in flight) (32.822697ms)
+✔ limiter: 429/503 opens the circuit with exponential backoff, honours Retry-After, resets on ok() (0.410119ms)
+✔ cache: TTL expiry, max entries, disk persistence across instances (1.009902ms)
+✔ cleanText strips long quoted passages, keeps short quoted labels (3.491105ms)
+✔ cleanText removes blockquotes, @handles, trailing attributions, markdown and links (0.397882ms)
+✔ LeakDetector catches 6-word runs, whole short reviews and reviewer names (187.194286ms)
+✔ collectSensitive gathers review text, titles, user names, nested author names and review ids (0.769669ms)
+✔ assertSafeOutput: forbidden keys, unknown keys and leaking strings throw (3.470473ms)
+✔ cleanText replaces reviewer attributions even when the name is not in the sampled reviews (0.61736ms)
+✔ a short review that equals the app name does not block the app name, but still blocks elsewhere (0.221747ms)
+[insightly-mcp] slim comparison endpoints not found on this backend; using the legacy endpoints for 1 h
+[insightly-mcp] slim comparison endpoints not found on this backend; using the legacy endpoints for 1 h
+[insightly-mcp] slim comparison endpoints not found on this backend; using the legacy endpoints for 1 h
+# fixtures payload: legacy 32976 B -> slim 2188 B
+✔ slim backend: compare_apps is one request to /api/slim/comparisons/:id and nothing legacy (66.448029ms)
+✔ slim backend: find_cached_comparison uses the slim list; legacy endpoints are never touched (9.583ms)
+✔ slim detail is derived-only even in blind mode: the verdict quote and its attribution are gone (9.173984ms)
+✔ slim response with extra raw-review fields: they are ignored, never forwarded (15.983563ms)
+✔ old deploy (slim routes 404 as HTML): falls back to the legacy endpoints, same answer (411.105587ms)
+✔ after one 404 the slim endpoints are not probed again (protects production) (56.535296ms)
+✔ slim detail 404 with code not_found is a real "not cached", not a fallback (4.498228ms)
+✔ slim 429/503 is rate-limited like any other endpoint (no fallback storm) (7.075375ms)
+✔ payload: slim comparison responses are far smaller than the legacy ones (fixtures) (30.512703ms)
+✔ every db-analyses search sends searchMode=text; a backend that would embed otherwise runs 0 embeddings (17.138643ms)
+✔ control: the fake backend does count a search without searchMode=text as an embedding call (0.624529ms)
+✔ searchMode cannot be overridden through the query text (6.090066ms)
+✔ dropAttributedQuotes removes the clause around a removed quote (0.136124ms)
+✔ blind detector (no raw reviews): comparison markdown with attributed quotes and quote-only cells (0.3858ms)
+✔ tools/list: 6 read-only tools with input and output schemas (62.114176ms)
+✔ every tool on leak-bait fixtures returns derived data only (405.531448ms)
+✔ uncached app: not_cached, and no generation/scraping endpoint is ever requested (11.844942ms)
+✔ invalid input never reaches the backend (4.095688ms)
+✔ search query is sanitised before it reaches the PostgREST filter (9.573821ms)
+✔ cache first: repeated calls do not hit the backend again (33.985808ms)
+✔ 429 from backend: rate_limited, and the circuit stops further upstream calls (9.726091ms)
+✔ 503 from backend is treated like 429 (5.174108ms)
+✔ client-side cap: requests beyond the window budget are refused without calling upstream (31.399739ms)
+✔ fail-closed: a report whose structure defeats the parsers is blocked, not returned (6.02482ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 999.817007
+typecheck ok

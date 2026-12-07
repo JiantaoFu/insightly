@@ -1,0 +1,21 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_sentiment_trend --tool-arg storeUrl=https://apps.apple.com/us/app/unknown/id999999999 node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
+[insightly-mcp] tool get_sentiment_trend (client: inspector-cli)
+[insightly-mcp] upstream GET /api/quick-lookup?url=… -> 200 (21 ms; 1/20 in window)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"status\": \"not_cached\",\n  \"storeUrl\": \"https://apps.apple.com/us/app/unknown/id999999999\",\n  \"message\": \"Insightly has no cached report for this app yet. This read-only server never starts new analyses; a human can request one at https://insightly.top/app (paid, $1).\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "status": "not_cached",
+    "storeUrl": "https://apps.apple.com/us/app/unknown/id999999999",
+    "message": "Insightly has no cached report for this app yet. This read-only server never starts new analyses; a human can request one at https://insightly.top/app (paid, $1)."
+  },
+  "isError": false
+}
+
+[exit 0]

@@ -1,0 +1,42 @@
+$ claude -p '<prompt>' --mcp-config mcp-config.json --strict-mcp-config --allowedTools mcp__insightly__* --output-format stream-json --verbose
+(backend: local fixture server, synthetic data; Claude Code 2.1.319, existing login, token not printed)
+Prompt: Using only the insightly MCP tools: find the cached app 'PhotoVault', then get its complaint categories and sentiment trend, and the cached comparison that includes SnapShelf. Summarize in 6 short bullets and list each tool you called. Do not quote any reviews.
+
+[init] claude_code_version=2.1.319 mcp_servers=[{'name': 'insightly', 'status': 'connected', 'source': 'dynamic'}]
+
+[tool_use] ToolSearch {"query": "select:mcp__insightly__find_cached_app,mcp__insightly__get_complaint_categories,mcp__insightly__get_sentiment_trend,mcp__insightly__find_cached_comparison", "max_results": 5}
+
+[tool_result]    
+
+[tool_use] mcp__insightly__find_cached_app {"query": "PhotoVault"}
+
+[tool_result] {"status":"ok","source":"insightly","query":"PhotoVault","count":1,"results":[{"reportId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reportUrl":"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","appTitle":"PhotoVault Demo","developer":"Fixture Labs","platform":"android","storeUrl":"https://play.google.com/store/apps/details?id=com.fixture.photovault","averageRating":2.6,"reviewsAnalyzed":40,"analyzedAt":"11/3/2026, 9:00:00 AM"}],"disclaimer":"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."}
+
+[tool_use] mcp__insightly__find_cached_comparison {"query": "SnapShelf"}
+
+[tool_result] {"status":"ok","source":"insightly","count":1,"results":[{"comparisonId":"cccccccccccccccccccccccccccccccc","reportUrl":"https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc","apps":[{"appTitle":"PhotoVault Demo","developer":"Fixture Labs","platform":"android","storeUrl":"https://play.google.com/store/apps/details?id=com.fixture.photovault"},{"appTitle":"SnapShelf Demo","developer":"Other Fixture Co","platform":"ios","storeUrl":"https://apps.apple.com/us/app/snapshelf-demo/id1234567890"}],"comparedAt":"2026-11-04T10:00:00.000Z"}],"disclaimer":"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."}
+
+[tool_use] mcp__insightly__get_complaint_categories {"reportId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+[tool_use] mcp__insightly__get_sentiment_trend {"reportId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+[tool_result] {"status":"ok","source":"insightly","reportId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reportUrl":"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","app":{"reportId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reportUrl":"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","appTitle":"PhotoVault Demo","developer":"Fixture Labs","platform":"android","storeUrl":"https://play.google.com/store/apps/details?id=com.fixture.photovault"},"categories":[{"rank":1,"category":"Sync & Backup Failures","summary":"Users say uploads stall. As one reviewer put it, [quote removed].","approxMentions":9},{"rank":2,"category":"Editor Freezes","summary":"","approxMentions":4},{"rank":3,"category":"Price Increase","summary":"a reviewer complained that the subscription doubled; many feel the free tier was gutted.","approxMentions":7},{"rank":4,"category":"Cellular Upload Stalls","summary":"Backups stall on mobile data despite settings (\"stuck at 90%\").","approxMentions":9}],"mentionBasis":"approxMentions = number of the 40 sampled reviews rated 1-2 stars whose text matches a keyword of the category (rough; computed server-side, text not returned).","disclaimer":"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."}
+
+[tool_result] {"status":"ok","source":"insightly","reportId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reportUrl":"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","app":{"reportId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","reportUrl":"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","appTitle":"PhotoVault Demo","developer":"Fixture Labs","platform":"android","storeUrl":"https://play.google.com/store/apps/details?id=com.fixture.photovault"},"trend":{"granularity":"week","reviewsAnalyzed":40,"averageRating":2.85,"ratingDistribution":{"1":13,"2":7,"3":0,"4":13,"5":7},"positivePct":50,"neutralPct":0,"negativePct":50,"firstReviewAt":"2026-08-01T12:00:00.000Z","lastReviewAt":"2026-11-26T12:00:00.000Z","direction":"improving","changeInAvgRating":0.6,"buckets":[{"period":"week of 2026-07-27","reviewCount":1,"averageRating":4,"positivePct":100,"negativePct":0},{"period":"week of 2026-08-03","reviewCount":2,"averageRating":1.5,"positivePct":0,"negativePct":100},{"period":"week of 2026-08-10","reviewCount":3,"averageRating":2.67,"positivePct":33.3,"negativePct":66.7},{"period":"week of 2026-08-17","reviewCount":2,"averageRating":3,"positivePct":50,"negativePct":50},{"period":"week of 2026-08-24","reviewCount":2,"averageRating":3,"positivePct":50,"negativePct":50},{"period":"week of 2026-08-31","reviewCount":3,"averageRating":2.33,"positivePct":33.3,"negativePct":66.7},{"period":"week of 2026-09-07","reviewCount":2,"averageRating":1.5,"positivePct":0,"negativePct":100},{"period":"week of 2026-09-14","reviewCount":2,"averageRating":3,"positivePct":50,"negativePct":50},{"period":"week of 2026-09-21","reviewCount":3,"averageRating":2.67,"positivePct":33.3,"negativePct":66.7},{"period":"week of 2026-09-28","reviewCount":2,"averageRating":3,"positivePct":50,"negativePct":50},{"period":"week of 2026-10-05","reviewCount":2,"averageRating":2.5,"positivePct":50,"negativePct":50},{"period":"week of 2026-10-12","reviewCount":3,"averageRating":3,"positivePct":66.7,"negativePct":33.3},{"period":"week of 2026-10-19","reviewCount":2,"averageRating":3,"positivePct":50,"negativePct":50},{"period":"week of 2026-10-26","reviewCount":2,"averageRating":4,"positivePct":100,"negativePct":0},{"period":"week of 2026-11-02","reviewCount":3,"averageRating":3.33,"positivePct":66.7,"negativePct":33.3},{"period":"week of 2026-11-09","reviewCount":2,"averageRating":2.5,"positivePct":50,"negativePct":50},{"period":"week of 2026-11-16","reviewCount":2,"averageRating":4,"positivePct":100,"negativePct":0},{"period":"week of 2026-11-23","reviewCount":2,"averageRating":3,"positivePct":50,"negativePct":50}]},"observations":[{"category":"Update Fatigue","summary":"Complaints spike after each release."},{"category":"Pricing Backlash","summary":"Negative mentions of price rose in October; a reviewer called it [quote removed]."}],"notes":"Computed from the 40 store reviews Insightly sampled for this report (star rating + date only).","disclaimer":"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."}
+
+[assistant]
+- **App found:** "PhotoVault Demo" (Fixture Labs, Android). The report covers 40 sampled reviews, and the average rating is about 2.6 on the listing and 2.85 in the trend data.
+- **Top complaints:** Sync & Backup Failures (about 9 mentions) and Cellular Upload Stalls (about 9) tie for first. Both are upload and backup problems.
+- **Other complaints:** Price Increase has about 7 mentions, and Editor Freezes has about 4. The Editor Freezes entry came back with an empty summary.
+- **Sentiment split:** Ratings are polarized, with 50% positive and 50% negative. There are 20 one- and two-star reviews, 20 four- and five-star reviews, and none at three stars.
+- **Trend:** The direction is "improving", with the average rating up about 0.6 between 2026-08-01 and 2026-11-26. Weekly results are noisy. The report notes that complaints spike after each release (update fatigue) and that negative price mentions rose in October.
+- **Comparison:** One cached comparison includes SnapShelf. It pits PhotoVault Demo against "SnapShelf Demo" (Other Fixture Co, iOS) and was run on 2026-11-04. I only looked up the listing, so I haven't seen its contents.
+
+**Tools called:**
+- `ToolSearch` (to load the tool schemas)
+- `mcp__insightly__find_cached_app`
+- `mcp__insightly__find_cached_comparison`
+- `mcp__insightly__get_complaint_categories`
+- `mcp__insightly__get_sentiment_trend`
+
+[result] success turns=6 duration_ms=15339

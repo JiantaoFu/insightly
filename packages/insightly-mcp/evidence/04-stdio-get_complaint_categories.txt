@@ -1,0 +1,59 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name get_complaint_categories --tool-arg storeUrl=https://play.google.com/store/apps/details?id=com.fixture.photovault node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
+[insightly-mcp] tool get_complaint_categories (client: inspector-cli)
+[insightly-mcp] upstream GET /api/quick-lookup?url=… -> 200 (15 ms; 1/20 in window)
+[insightly-mcp] upstream GET /api/shared-app-report?shareId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> 200 (4 ms; 2/20 in window)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"status\": \"ok\",\n  \"source\": \"insightly\",\n  \"reportId\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"reportUrl\": \"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"app\": {\n    \"reportId\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"reportUrl\": \"https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"appTitle\": \"PhotoVault Demo\",\n    \"developer\": \"Fixture Labs\",\n    \"platform\": \"android\",\n    \"storeUrl\": \"https://play.google.com/store/apps/details?id=com.fixture.photovault\"\n  },\n  \"categories\": [\n    {\n      \"rank\": 1,\n      \"category\": \"Sync & Backup Failures\",\n      \"summary\": \"Users say uploads stall. As one reviewer put it, [quote removed].\",\n      \"approxMentions\": 9\n    },\n    {\n      \"rank\": 2,\n      \"category\": \"Editor Freezes\",\n      \"summary\": \"\",\n      \"approxMentions\": 4\n    },\n    {\n      \"rank\": 3,\n      \"category\": \"Price Increase\",\n      \"summary\": \"a reviewer complained that the subscription doubled; many feel the free tier was gutted.\",\n      \"approxMentions\": 7\n    },\n    {\n      \"rank\": 4,\n      \"category\": \"Cellular Upload Stalls\",\n      \"summary\": \"Backups stall on mobile data despite settings (\\\"stuck at 90%\\\").\",\n      \"approxMentions\": 9\n    }\n  ],\n  \"mentionBasis\": \"approxMentions = number of the 40 sampled reviews rated 1-2 stars whose text matches a keyword of the category (rough; computed server-side, text not returned).\",\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "source": "insightly",
+    "reportId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reportUrl": "https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "app": {
+      "reportId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reportUrl": "https://insightly.top/shared-app-report/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "appTitle": "PhotoVault Demo",
+      "developer": "Fixture Labs",
+      "platform": "android",
+      "storeUrl": "https://play.google.com/store/apps/details?id=com.fixture.photovault"
+    },
+    "categories": [
+      {
+        "rank": 1,
+        "category": "Sync & Backup Failures",
+        "summary": "Users say uploads stall. As one reviewer put it, [quote removed].",
+        "approxMentions": 9
+      },
+      {
+        "rank": 2,
+        "category": "Editor Freezes",
+        "summary": "",
+        "approxMentions": 4
+      },
+      {
+        "rank": 3,
+        "category": "Price Increase",
+        "summary": "a reviewer complained that the subscription doubled; many feel the free tier was gutted.",
+        "approxMentions": 7
+      },
+      {
+        "rank": 4,
+        "category": "Cellular Upload Stalls",
+        "summary": "Backups stall on mobile data despite settings (\"stuck at 90%\").",
+        "approxMentions": 9
+      }
+    ],
+    "mentionBasis": "approxMentions = number of the 40 sampled reviews rated 1-2 stars whose text matches a keyword of the category (rough; computed server-side, text not returned).",
+    "disclaimer": "Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."
+  },
+  "isError": false
+}
+
+[exit 0]

@@ -1,0 +1,534 @@
+{
+  "appDetails": {
+    "title": "SnapShelf Demo",
+    "description": "Synthetic fixture app.",
+    "developer": "Other Fixture Co",
+    "url": "https://apps.apple.com/us/app/snapshelf-demo/id1234567890?uo=4",
+    "score": 3.4,
+    "platform": "ios",
+    "reviews": [
+      {
+        "id": "as-0",
+        "userName": "apple_user_0",
+        "userImage": "https://example.invalid/avatars/0.png",
+        "title": "SnapShelf Demo",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 0)",
+        "score": 5,
+        "timestamp": "2026-08-01T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 0"
+        }
+      },
+      {
+        "id": "as-1",
+        "userName": "apple_user_1",
+        "userImage": "https://example.invalid/avatars/1.png",
+        "title": "Frustrated with update number 1",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 1)",
+        "score": 4,
+        "timestamp": "2026-08-04T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 1"
+        }
+      },
+      {
+        "id": "as-2",
+        "userName": "apple_user_2",
+        "userImage": "https://example.invalid/avatars/2.png",
+        "title": "Frustrated with update number 2",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 2)",
+        "score": 3,
+        "timestamp": "2026-08-07T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 2"
+        }
+      },
+      {
+        "id": "as-3",
+        "userName": "apple_user_3",
+        "userImage": "https://example.invalid/avatars/3.png",
+        "title": "Great little app review 3",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 3)",
+        "score": 2,
+        "timestamp": "2026-08-10T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 3"
+        }
+      },
+      {
+        "id": "as-4",
+        "userName": "apple_user_4",
+        "userImage": "https://example.invalid/avatars/4.png",
+        "title": "Frustrated with update number 4",
+        "text": "The sync stopped working after the last update and my vacation album never uploaded to the cloud (fixture review 4)",
+        "score": 1,
+        "timestamp": "2026-08-13T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 4"
+        }
+      },
+      {
+        "id": "as-5",
+        "userName": "apple_user_5",
+        "userImage": "https://example.invalid/avatars/5.png",
+        "title": "Frustrated with update number 5",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 5)",
+        "score": 5,
+        "timestamp": "2026-08-16T12:00:00.000Z",
+        "replyText": "Hi Quinlan Marsh, thanks for the feedback, we are on it",
+        "author": {
+          "name": "Apple Person 5"
+        }
+      },
+      {
+        "id": "as-6",
+        "userName": "apple_user_6",
+        "userImage": "https://example.invalid/avatars/6.png",
+        "title": "Great little app review 6",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 6)",
+        "score": 4,
+        "timestamp": "2026-08-19T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 6"
+        }
+      },
+      {
+        "id": "as-7",
+        "userName": "apple_user_7",
+        "userImage": "https://example.invalid/avatars/7.png",
+        "title": "Frustrated with update number 7",
+        "text": "Backup keeps stalling at ninety percent on mobile data even though I allowed cellular uploads (fixture review 7)",
+        "score": 3,
+        "timestamp": "2026-08-22T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 7"
+        }
+      },
+      {
+        "id": "as-8",
+        "userName": "apple_user_8",
+        "userImage": "https://example.invalid/avatars/8.png",
+        "title": "Frustrated with update number 8",
+        "text": "The sync stopped working after the last update and my vacation album never uploaded to the cloud (fixture review 8)",
+        "score": 2,
+        "timestamp": "2026-08-25T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 8"
+        }
+      },
+      {
+        "id": "as-9",
+        "userName": "apple_user_9",
+        "userImage": "https://example.invalid/avatars/9.png",
+        "title": "Great little app review 9",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 9)",
+        "score": 1,
+        "timestamp": "2026-08-28T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 9"
+        }
+      },
+      {
+        "id": "as-10",
+        "userName": "apple_user_10",
+        "userImage": "https://example.invalid/avatars/10.png",
+        "title": "Frustrated with update number 10",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 10)",
+        "score": 5,
+        "timestamp": "2026-08-31T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 10"
+        }
+      },
+      {
+        "id": "as-11",
+        "userName": "apple_user_11",
+        "userImage": "https://example.invalid/avatars/11.png",
+        "title": "Frustrated with update number 11",
+        "text": "Backup keeps stalling at ninety percent on mobile data even though I allowed cellular uploads (fixture review 11)",
+        "score": 4,
+        "timestamp": "2026-09-03T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 11"
+        }
+      },
+      {
+        "id": "as-12",
+        "userName": "apple_user_12",
+        "userImage": "https://example.invalid/avatars/12.png",
+        "title": "Great little app review 12",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 12)",
+        "score": 3,
+        "timestamp": "2026-09-06T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 12"
+        }
+      },
+      {
+        "id": "as-13",
+        "userName": "apple_user_13",
+        "userImage": "https://example.invalid/avatars/13.png",
+        "title": "Frustrated with update number 13",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 13)",
+        "score": 2,
+        "timestamp": "2026-09-09T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 13"
+        }
+      },
+      {
+        "id": "as-14",
+        "userName": "apple_user_14",
+        "userImage": "https://example.invalid/avatars/14.png",
+        "title": "Frustrated with update number 14",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 14)",
+        "score": 1,
+        "timestamp": "2026-09-12T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 14"
+        }
+      },
+      {
+        "id": "as-15",
+        "userName": "apple_user_15",
+        "userImage": "https://example.invalid/avatars/15.png",
+        "title": "Great little app review 15",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 15)",
+        "score": 5,
+        "timestamp": "2026-09-15T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 15"
+        }
+      },
+      {
+        "id": "as-16",
+        "userName": "apple_user_16",
+        "userImage": "https://example.invalid/avatars/16.png",
+        "title": "Frustrated with update number 16",
+        "text": "The sync stopped working after the last update and my vacation album never uploaded to the cloud (fixture review 16)",
+        "score": 4,
+        "timestamp": "2026-09-18T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 16"
+        }
+      },
+      {
+        "id": "as-17",
+        "userName": "apple_user_17",
+        "userImage": "https://example.invalid/avatars/17.png",
+        "title": "Frustrated with update number 17",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 17)",
+        "score": 3,
+        "timestamp": "2026-09-21T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 17"
+        }
+      },
+      {
+        "id": "as-18",
+        "userName": "apple_user_18",
+        "userImage": "https://example.invalid/avatars/18.png",
+        "title": "Great little app review 18",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 18)",
+        "score": 2,
+        "timestamp": "2026-09-24T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 18"
+        }
+      },
+      {
+        "id": "as-19",
+        "userName": "apple_user_19",
+        "userImage": "https://example.invalid/avatars/19.png",
+        "title": "Frustrated with update number 19",
+        "text": "Backup keeps stalling at ninety percent on mobile data even though I allowed cellular uploads (fixture review 19)",
+        "score": 1,
+        "timestamp": "2026-09-27T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 19"
+        }
+      },
+      {
+        "id": "as-20",
+        "userName": "apple_user_20",
+        "userImage": "https://example.invalid/avatars/20.png",
+        "title": "Frustrated with update number 20",
+        "text": "The sync stopped working after the last update and my vacation album never uploaded to the cloud (fixture review 20)",
+        "score": 5,
+        "timestamp": "2026-09-30T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 20"
+        }
+      },
+      {
+        "id": "as-21",
+        "userName": "apple_user_21",
+        "userImage": "https://example.invalid/avatars/21.png",
+        "title": "Great little app review 21",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 21)",
+        "score": 4,
+        "timestamp": "2026-10-03T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 21"
+        }
+      },
+      {
+        "id": "as-22",
+        "userName": "apple_user_22",
+        "userImage": "https://example.invalid/avatars/22.png",
+        "title": "Frustrated with update number 22",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 22)",
+        "score": 3,
+        "timestamp": "2026-10-06T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 22"
+        }
+      },
+      {
+        "id": "as-23",
+        "userName": "apple_user_23",
+        "userImage": "https://example.invalid/avatars/23.png",
+        "title": "Frustrated with update number 23",
+        "text": "Backup keeps stalling at ninety percent on mobile data even though I allowed cellular uploads (fixture review 23)",
+        "score": 2,
+        "timestamp": "2026-10-09T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 23"
+        }
+      },
+      {
+        "id": "as-24",
+        "userName": "apple_user_24",
+        "userImage": "https://example.invalid/avatars/24.png",
+        "title": "Great little app review 24",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 24)",
+        "score": 1,
+        "timestamp": "2026-10-12T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 24"
+        }
+      },
+      {
+        "id": "as-25",
+        "userName": "apple_user_25",
+        "userImage": "https://example.invalid/avatars/25.png",
+        "title": "Frustrated with update number 25",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 25)",
+        "score": 5,
+        "timestamp": "2026-10-15T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 25"
+        }
+      },
+      {
+        "id": "as-26",
+        "userName": "apple_user_26",
+        "userImage": "https://example.invalid/avatars/26.png",
+        "title": "Frustrated with update number 26",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 26)",
+        "score": 4,
+        "timestamp": "2026-10-18T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 26"
+        }
+      },
+      {
+        "id": "as-27",
+        "userName": "apple_user_27",
+        "userImage": "https://example.invalid/avatars/27.png",
+        "title": "Great little app review 27",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 27)",
+        "score": 3,
+        "timestamp": "2026-10-21T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 27"
+        }
+      },
+      {
+        "id": "as-28",
+        "userName": "apple_user_28",
+        "userImage": "https://example.invalid/avatars/28.png",
+        "title": "Frustrated with update number 28",
+        "text": "The sync stopped working after the last update and my vacation album never uploaded to the cloud (fixture review 28)",
+        "score": 2,
+        "timestamp": "2026-10-24T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 28"
+        }
+      },
+      {
+        "id": "as-29",
+        "userName": "apple_user_29",
+        "userImage": "https://example.invalid/avatars/29.png",
+        "title": "Frustrated with update number 29",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 29)",
+        "score": 1,
+        "timestamp": "2026-10-27T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 29"
+        }
+      },
+      {
+        "id": "as-30",
+        "userName": "apple_user_30",
+        "userImage": "https://example.invalid/avatars/30.png",
+        "title": "Great little app review 30",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 30)",
+        "score": 5,
+        "timestamp": "2026-10-30T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 30"
+        }
+      },
+      {
+        "id": "as-31",
+        "userName": "apple_user_31",
+        "userImage": "https://example.invalid/avatars/31.png",
+        "title": "Frustrated with update number 31",
+        "text": "Backup keeps stalling at ninety percent on mobile data even though I allowed cellular uploads (fixture review 31)",
+        "score": 4,
+        "timestamp": "2026-11-02T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 31"
+        }
+      },
+      {
+        "id": "as-32",
+        "userName": "apple_user_32",
+        "userImage": "https://example.invalid/avatars/32.png",
+        "title": "Frustrated with update number 32",
+        "text": "The sync stopped working after the last update and my vacation album never uploaded to the cloud (fixture review 32)",
+        "score": 3,
+        "timestamp": "2026-11-05T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 32"
+        }
+      },
+      {
+        "id": "as-33",
+        "userName": "apple_user_33",
+        "userImage": "https://example.invalid/avatars/33.png",
+        "title": "Great little app review 33",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 33)",
+        "score": 2,
+        "timestamp": "2026-11-08T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 33"
+        }
+      },
+      {
+        "id": "as-34",
+        "userName": "apple_user_34",
+        "userImage": "https://example.invalid/avatars/34.png",
+        "title": "Frustrated with update number 34",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 34)",
+        "score": 1,
+        "timestamp": "2026-11-11T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 34"
+        }
+      },
+      {
+        "id": "as-35",
+        "userName": "apple_user_35",
+        "userImage": "https://example.invalid/avatars/35.png",
+        "title": "Frustrated with update number 35",
+        "text": "Backup keeps stalling at ninety percent on mobile data even though I allowed cellular uploads (fixture review 35)",
+        "score": 5,
+        "timestamp": "2026-11-14T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 35"
+        }
+      },
+      {
+        "id": "as-36",
+        "userName": "apple_user_36",
+        "userImage": "https://example.invalid/avatars/36.png",
+        "title": "Great little app review 36",
+        "text": "Please add a way to lock private albums with a separate passcode so kids cannot open them (fixture review 36)",
+        "score": 4,
+        "timestamp": "2026-11-17T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 36"
+        }
+      },
+      {
+        "id": "as-37",
+        "userName": "apple_user_37",
+        "userImage": "https://example.invalid/avatars/37.png",
+        "title": "Frustrated with update number 37",
+        "text": "Every time I open the editor the whole app freezes and I lose my unsaved collage work completely (fixture review 37)",
+        "score": 3,
+        "timestamp": "2026-11-20T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 37"
+        }
+      },
+      {
+        "id": "as-38",
+        "userName": "apple_user_38",
+        "userImage": "https://example.invalid/avatars/38.png",
+        "title": "Frustrated with update number 38",
+        "text": "They doubled the subscription price without any warning and the free tier now hides basic folders (fixture review 38)",
+        "score": 2,
+        "timestamp": "2026-11-23T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 38"
+        }
+      },
+      {
+        "id": "as-39",
+        "userName": "apple_user_39",
+        "userImage": "https://example.invalid/avatars/39.png",
+        "title": "Great little app review 39",
+        "text": "Simple clean interface and the shared family album makes holidays so much easier for us (fixture review 39)",
+        "score": 1,
+        "timestamp": "2026-11-26T12:00:00.000Z",
+        "replyText": null,
+        "author": {
+          "name": "Apple Person 39"
+        }
+      }
+    ],
+    "icon": "https://example.invalid/icon.png"
+  },
+  "report": "# Summary of Key Insights\n- **Overall Sentiment:** Mixed. Users like search but are frustrated by sync.\n- **Key Weaknesses:** Sync failures, editor freezes, price increase.\n\n# Data & Methodology Overview\n- 40 reviews from August to November 2026.\n\n# Key User Pain Points\n1. **Sync & Backup Failures:** Users say uploads stall. As one reviewer put it, \"The sync stopped working after the last update and my vacation album never uploaded to the cloud\".\n2. **Editor Freezes:** Every time I open the editor the whole app freezes and I lose my unsaved collage work completely — Quinlan Marsh\n3. **Price Increase:** zoe_k_1987 complained that the subscription doubled; many feel the free tier was gutted.\n4. **Cellular Upload Stalls:** Backups stall on mobile data despite settings (\"stuck at 90%\").\n\n# Frequently Requested Features\n- **Private Album Lock:** A separate passcode for private albums.\n  - Face ID unlock for the locked album.\n  - Hide locked albums from search.\n- **Offline Mode:** Keep recent photos available without a connection.\n- **Better Export:** Bulk export in original quality.\n\n# Strengths and Positive Aspects\n- **Search:** Fast, accurate photo search.\n\n# Raw Review Spotlight\n> \"Love how quickly it finds old pictures of my dog when I search for beach sunset afternoon\" — BerryPilot (5★)\n> \"Please add a way to lock private albums with a separate passcode so kids cannot open them\" — Ottoline V. (4★)\n\n# Trends and Observations\n- **Update Fatigue:** Complaints spike after each release.\n- **Pricing Backlash:** Negative mentions of price rose in October; mtrain42 called it \"a cash grab by the new owners of the company\".\n\n# Conclusion\n- Fix sync first.\n"
+}

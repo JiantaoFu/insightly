@@ -1,0 +1,42 @@
+
+> insightly-mcp@0.1.0 test
+> node --import tsx --test test/*.test.ts
+
+✔ sentimentTrend: distribution, percentages, weekly buckets, improving direction (7.73102ms)
+✔ sentimentTrend: empty / undated input (0.33738ms)
+✔ complaintCategories: labels kept, quotes/names/verbatim removed (149.854ms)
+✔ featureRequests: labels, summaries and sub-items (6.356782ms)
+✔ trendObservations: names scrubbed, quotes removed (4.626185ms)
+✔ comparisonInsights: table, clusters, opportunities, verdict; Raw Review Spotlight skipped (171.21995ms)
+✔ even without raw reviews, quotes are removed from comparison output (1.394358ms)
+✔ limiter: defaults are 20 requests / 15 min with a 2 s gap (0.86616ms)
+✔ limiter: enforces min gap by sleeping, then window cap by failing fast (1.328804ms)
+✔ limiter: requests are serialised (never two in flight) (28.228144ms)
+✔ limiter: 429/503 opens the circuit with exponential backoff, honours Retry-After, resets on ok() (0.485191ms)
+✔ cache: TTL expiry, max entries, disk persistence across instances (1.156023ms)
+✔ cleanText strips long quoted passages, keeps short quoted labels (2.584958ms)
+✔ cleanText removes blockquotes, @handles, trailing attributions, markdown and links (1.26951ms)
+✔ LeakDetector catches 6-word runs, whole short reviews and reviewer names (128.929232ms)
+✔ collectSensitive gathers review text, titles, user names, nested author names and review ids (0.667885ms)
+✔ assertSafeOutput: forbidden keys, unknown keys and leaking strings throw (5.949238ms)
+✔ cleanText replaces reviewer attributions even when the name is not in the sampled reviews (0.354849ms)
+✔ a short review that equals the app name does not block the app name, but still blocks elsewhere (0.183769ms)
+✔ tools/list: 6 read-only tools with input and output schemas (57.375264ms)
+✔ every tool on leak-bait fixtures returns derived data only (449.85253ms)
+✔ uncached app: not_cached, and no generation/scraping endpoint is ever requested (9.649711ms)
+✔ invalid input never reaches the backend (3.451557ms)
+✔ search query is sanitised before it reaches the PostgREST filter (9.203657ms)
+✔ cache first: repeated calls do not hit the backend again (29.380541ms)
+✔ 429 from backend: rate_limited, and the circuit stops further upstream calls (7.881809ms)
+✔ 503 from backend is treated like 429 (4.414141ms)
+✔ client-side cap: requests beyond the window budget are refused without calling upstream (47.525098ms)
+✔ fail-closed: a report whose structure defeats the parsers is blocked, not returned (7.545502ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 962.951051
+typecheck ok

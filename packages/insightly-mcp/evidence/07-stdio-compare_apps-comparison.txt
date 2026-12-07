@@ -1,0 +1,81 @@
+$ npx @modelcontextprotocol/inspector --cli -e INSIGHTLY_API_BASE=http://127.0.0.1:8787 -e INSIGHTLY_MCP_CACHE_DIR=off --method tools/call --tool-name compare_apps --tool-arg comparisonId=cccccccccccccccccccccccccccccccc node /workspace/insightly-mcp/repo/packages/insightly-mcp/dist/cli.js
+
+[insightly-mcp] 0.1.0 backend=http://127.0.0.1:8787 limit=20/15min cache=memory-only
+[insightly-mcp] tool compare_apps (client: inspector-cli)
+[insightly-mcp] upstream GET /api/db-comparisons?limit=30&page=1 -> 200 (14 ms; 1/20 in window)
+[insightly-mcp] upstream GET /api/shared-competitor-report?shareId=cccccccccccccccccccccccccccccccc -> 200 (3 ms; 2/20 in window)
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"status\": \"ok\",\n  \"source\": \"insightly\",\n  \"comparisonId\": \"cccccccccccccccccccccccccccccccc\",\n  \"reportUrl\": \"https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc\",\n  \"apps\": [\n    {\n      \"appTitle\": \"PhotoVault Demo\",\n      \"sentiment\": \"Mixed\",\n      \"positiveThemes\": [\n        \"Fast search\",\n        \"Family albums\"\n      ],\n      \"negativeThemes\": [\n        \"Sync failures\"\n      ]\n    },\n    {\n      \"appTitle\": \"SnapShelf Demo\",\n      \"sentiment\": \"Positive\",\n      \"positiveThemes\": [\n        \"Clean design\"\n      ],\n      \"negativeThemes\": [\n        \"Price increase\",\n        \"Export limits\"\n      ]\n    }\n  ],\n  \"painPointClusters\": [\n    {\n      \"rank\": 1,\n      \"category\": \"Sync & Backup Reliability\",\n      \"affectedApps\": \"Affects both apps\"\n    },\n    {\n      \"rank\": 2,\n      \"category\": \"Subscription Price Shock\",\n      \"affectedApps\": \"Dominant in SnapShelf Demo\"\n    }\n  ],\n  \"opportunities\": [\n    {\n      \"rank\": 1,\n      \"category\": \"Sync & Backup Reliability\",\n      \"frequency\": 8,\n      \"severity\": 8,\n      \"coverage\": 10,\n      \"score\": 640,\n      \"affectedApps\": \"PhotoVault Demo, SnapShelf Demo\"\n    },\n    {\n      \"rank\": 2,\n      \"category\": \"Subscription Price Shock\",\n      \"frequency\": 5,\n      \"severity\": 7,\n      \"coverage\": 4,\n      \"score\": 140,\n      \"affectedApps\": \"SnapShelf Demo\"\n    }\n  ],\n  \"verdict\": \"A reliable, fairly priced backup app can win users from both; as a reviewer said, [quote removed].\",\n  \"disclaimer\": \"Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "source": "insightly",
+    "comparisonId": "cccccccccccccccccccccccccccccccc",
+    "reportUrl": "https://insightly.top/shared-competitor-report/cccccccccccccccccccccccccccccccc",
+    "apps": [
+      {
+        "appTitle": "PhotoVault Demo",
+        "sentiment": "Mixed",
+        "positiveThemes": [
+          "Fast search",
+          "Family albums"
+        ],
+        "negativeThemes": [
+          "Sync failures"
+        ]
+      },
+      {
+        "appTitle": "SnapShelf Demo",
+        "sentiment": "Positive",
+        "positiveThemes": [
+          "Clean design"
+        ],
+        "negativeThemes": [
+          "Price increase",
+          "Export limits"
+        ]
+      }
+    ],
+    "painPointClusters": [
+      {
+        "rank": 1,
+        "category": "Sync & Backup Reliability",
+        "affectedApps": "Affects both apps"
+      },
+      {
+        "rank": 2,
+        "category": "Subscription Price Shock",
+        "affectedApps": "Dominant in SnapShelf Demo"
+      }
+    ],
+    "opportunities": [
+      {
+        "rank": 1,
+        "category": "Sync & Backup Reliability",
+        "frequency": 8,
+        "severity": 8,
+        "coverage": 10,
+        "score": 640,
+        "affectedApps": "PhotoVault Demo, SnapShelf Demo"
+      },
+      {
+        "rank": 2,
+        "category": "Subscription Price Shock",
+        "frequency": 5,
+        "severity": 7,
+        "coverage": 4,
+        "score": 140,
+        "affectedApps": "SnapShelf Demo"
+      }
+    ],
+    "verdict": "A reliable, fairly priced backup app can win users from both; as a reviewer said, [quote removed].",
+    "disclaimer": "Derived insights from an Insightly AI report over a sample of public store reviews. No review text or reviewer identities are included."
+  },
+  "isError": false
+}
+
+[exit 0]

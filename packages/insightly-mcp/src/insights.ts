@@ -4,7 +4,7 @@
  * are never spread into results. Raw reviews are read only to compute
  * numbers (score + date) and are never copied out.
  */
-import { cleanText, LeakDetector, collectSensitive } from './sanitize.js';
+import { cleanText, LeakDetector, collectSensitive, dropAttributedQuotes } from './sanitize.js';
 import { findSection, firstTable, listItems, sections, subHeadings } from './markdown.js';
 
 export const SITE = 'https://insightly.top';
@@ -87,7 +87,8 @@ export function detectorFor(upstream: unknown, appMeta: string[] = []): LeakDete
 }
 
 function text(detector: LeakDetector, s: unknown, max?: number): string {
-  return detector.scrub(cleanText(s, max));
+  const c = cleanText(s, max);
+  return detector.scrub(detector.blind ? dropAttributedQuotes(c) : c);
 }
 
 // ---------------------------------------------------------- sentiment ----

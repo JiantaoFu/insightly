@@ -12,8 +12,8 @@ import { InsightlyService } from '../src/service.js';
 import { UpstreamLimiter } from '../src/limiter.js';
 import { A, B, C, assertNoLeak, fakeBackend, FakeBackend } from './helpers.js';
 
-async function setup(opts: { maxRequests?: number } = {}) {
-  const be: FakeBackend = fakeBackend();
+async function setup(opts: { maxRequests?: number; slim?: boolean } = {}) {
+  const be: FakeBackend = fakeBackend({ slim: opts.slim });
   const limiter = new UpstreamLimiter({ maxRequests: opts.maxRequests ?? 50, minGapMs: 0 });
   const client = new InsightlyClient({ baseUrl: 'http://127.0.0.1:1', fetchImpl: be.fetch, limiter, log: () => {} });
   const service = new InsightlyService({ client, cacheDir: null });

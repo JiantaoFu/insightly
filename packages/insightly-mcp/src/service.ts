@@ -3,7 +3,7 @@
  * cached (sanitized) for `ttlMs`. Uncached apps are reported as
  * "not_cached" — this server never starts a new analysis.
  */
-import { InsightlyClient, NotCachedError } from './client.js';
+import { InsightlyClient, NotCachedError, SlimUnavailableError } from './client.js';
 import { RateLimitedError } from './limiter.js';
 import { TtlCache } from './cache.js';
 import { assertSafeOutput, cleanText, collectSensitive, LeakDetector, PrivacyGuardError, SensitiveSource } from './sanitize.js';
@@ -42,6 +42,8 @@ export class InsightlyService {
   private readonly comparisons: TtlCache<ComparisonInsights>;
   private readonly comparisonList: TtlCache<ToolResult[]>;
   /** In-memory only: raw review text/identifiers per comparison, used to scrub its markdown. Never persisted. */
+  /** Epoch ms until which the slim endpoints are assumed missing (old deploy): avoids re-probing production. */
+  private slimDownUntil = 0;
   private readonly comparisonSensitive = new Map<string, { sens: SensitiveSource; exempt: string[] }>();
 
   constructor(o: ServiceOptions) {
@@ -201,7 +203,14 @@ export class InsightlyService {
         let c = this.comparisons.get(`cmp:${id}`);
         let source = 'cache';
         if (!c) {
-          // The comparison endpoint returns markdown only; the raw reviews it was
+          const slim = await this.slimDetail(id);
+          if (slim) {
+            c = slim;
+            source = 'insightly';
+          }
+        }
+        if (!c) {
+          // Legacy path (backend without the slim endpoints). The comparison endpoint returns markdown only; the raw reviews it was
           // written from come with the comparison list. Load it (1 request, then
           // cached) so names/verbatim runs from those reviews can be scrubbed.
           if (!this.comparisonSensitive.has(id)) await this.loadComparisonList().catch(() => undefined);
@@ -254,7 +263,50 @@ export class InsightlyService {
     });
   }
 
+  private slimAvailable(): boolean {
+    return Date.now() >= this.slimDownUntil;
+  }
+
+  private noteSlimMissing(): void {
+    this.slimDownUntil = Date.now() + 60 * 60 * 1000;
+    process.stderr.write('[insightly-mcp] slim comparison endpoints not found on this backend; using the legacy endpoints for 1 h\n');
+  }
+
+  /** Slim detail (1 request). Returns null when the backend has no slim endpoints (caller falls back). */
+  private async slimDetail(id: string): Promise<ComparisonInsights | null> {
+    if (!this.slimAvailable()) return null;
+    try {
+      const up = await this.client.slimComparison(id);
+      const apps = Array.isArray(up.apps) ? up.apps : [];
+      const exempt = apps.flatMap((a) => [String((a as { name?: string })?.name ?? ''), String((a as { developer?: string })?.developer ?? '')]).filter(Boolean);
+      // No raw reviews are available on this path: LeakDetector is "blind" and the
+      // clause-level quote/attribution removal in insights.ts applies.
+      const detector = new LeakDetector({ reviewTexts: [], identifiers: [] }, exempt);
+      const c = comparisonInsights(typeof up.report === 'string' ? up.report : '', detector);
+      assertSafeOutput(c, detector);
+      this.comparisons.set(`cmp:${id}`, c);
+      return c;
+    } catch (e) {
+      if (e instanceof SlimUnavailableError) {
+        this.noteSlimMissing();
+        return null;
+      }
+      throw e;
+    }
+  }
+
   private async loadComparisonList(): Promise<ToolResult[]> {
+    if (this.slimAvailable()) {
+      try {
+        const rows = (await this.client.slimComparisons(30)).map(shapeSlimComparisonRow).filter((r): r is ToolResult => !!r);
+        assertSafeOutput(rows);
+        this.comparisonList.set('comparisons', rows);
+        return rows;
+      } catch (e) {
+        if (!(e instanceof SlimUnavailableError)) throw e;
+        this.noteSlimMissing();
+      }
+    }
     const raw = await this.client.listComparisons(30);
     for (const x of raw) {
       const id = String((x as { metadata?: { hashUrl?: string } })?.metadata?.hashUrl || '').toLowerCase();
@@ -322,6 +374,21 @@ function shapeSearchRow(x: unknown): ToolResult | null {
     reviewsAnalyzed: Number.isFinite(n) ? n : null,
     analyzedAt: cleanText(r.analysisDate, 40),
   };
+}
+
+/** Row from /api/slim/comparisons: only id, date and app identity are read; any other field is ignored. */
+function shapeSlimComparisonRow(x: unknown): ToolResult | null {
+  const r = x as { comparisonId?: string; comparedAt?: string; apps?: { name?: string; developer?: string; platform?: string; url?: string }[] };
+  const id = String(r?.comparisonId || '').toLowerCase();
+  if (!isReportId(id)) return null;
+  const apps = (Array.isArray(r.apps) ? r.apps : []).map((a) => ({
+    appTitle: cleanText(a?.name, 120),
+    developer: cleanText(a?.developer, 120),
+    platform: normalizePlatform(a?.platform, String(a?.url || '')),
+    storeUrl: cleanStoreUrl(a?.url),
+  })).filter((a) => a.appTitle);
+  const t = Date.parse(String(r.comparedAt || ''));
+  return { comparisonId: id, reportUrl: comparisonUrl(id), apps, comparedAt: Number.isFinite(t) ? new Date(t).toISOString() : '' };
 }
 
 function shapeComparisonRow(x: unknown): ToolResult | null {

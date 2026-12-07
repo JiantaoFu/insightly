@@ -95,6 +95,20 @@ export function cleanText(input: unknown, max = MAX_TEXT): string {
   return s;
 }
 
+/**
+ * For text derived WITHOUT the raw reviews at hand (nothing to check names
+ * against): remove the whole clause around every removed quote, so attributions
+ * like "as BerryPilot said, [quote removed]" disappear with the quote.
+ */
+export function dropAttributedQuotes(s: string): string {
+  const out = s
+    .replace(/(^|[.!?;:—–]\s+|\s[—–-]\s+)([^.!?;:—–[]*?\[quote removed\][.!?)]*)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s;:,—–-]+$/, '')
+    .trim();
+  return out;
+}
+
 function wordCount(s: string): number {
   return s.trim().split(/\s+/).filter(Boolean).length;
 }
@@ -159,6 +173,8 @@ const GENERIC_IDS = new Set(['a google user', 'google user', 'anonymous', 'user'
 export class LeakDetector {
   private readonly grams = new Set<string>();
   private exempt: string[] = [];
+  /** True when built from no raw reviews at all (e.g. slim comparison data): name/quote heuristics are all we have. */
+  readonly blind: boolean;
   private readonly shortTexts: string[] = [];
   private readonly ids: string[];
 
@@ -167,6 +183,7 @@ export class LeakDetector {
    *   in output even if a reviewer happens to use it as a name.
    */
   constructor(src: SensitiveSource, exempt: string[] = []) {
+    this.blind = src.reviewTexts.length === 0 && src.identifiers.length === 0;
     for (const t of src.reviewTexts) {
       const g = shingles(t, SHINGLE_WORDS);
       if (g.size === 0) {

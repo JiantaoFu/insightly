@@ -2,6 +2,8 @@
 // They deliberately include the fields the server must never output:
 // review text, review titles, userName, author, review ids.
 import { writeFileSync, mkdirSync } from 'node:fs';
+// The slim fixtures are produced by the real backend code so the contract can't drift.
+import { slimComparisonRow, slimComparisonDetail } from '../../../server/utils/comparisonSlim.js';
 mkdirSync(new URL('../test/fixtures/', import.meta.url), { recursive: true });
 
 const names = ['Quinlan Marsh', 'zoe_k_1987', 'BerryPilot', 'Ottoline V.', 'mtrain42', 'Hollis Grange', 'pixelwren', 'Dara Okon'];
@@ -156,4 +158,17 @@ const comparisons = {
   }],
 };
 writeFileSync(new URL('../test/fixtures/comparisons.json', import.meta.url), JSON.stringify(comparisons, null, 2));
+
+// ---- slim backend shapes (GET /api/slim/comparisons[/:id]) ----------------------
+const dbRow = {
+  hash_url: 'c'.repeat(32),
+  timestamp: '2026-11-04T10:00:00.000Z',
+  competitors: comparisons.results[0].competitors,
+  final_report: comparisonReport,
+};
+writeFileSync(new URL('../test/fixtures/comparisons-slim.json', import.meta.url), JSON.stringify({
+  results: [slimComparisonRow(dbRow)],
+  pagination: { total: 1, page: 1, limit: 30, hasMore: false },
+}, null, 2));
+writeFileSync(new URL('../test/fixtures/comparison-slim-detail.json', import.meta.url), JSON.stringify(slimComparisonDetail(dbRow, comparisonReport), null, 2));
 console.log('fixtures written');

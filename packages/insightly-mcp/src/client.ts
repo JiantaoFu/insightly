@@ -18,6 +18,14 @@ export class NotCachedError extends Error {
   }
 }
 
+/** The slim comparison endpoints do not exist on this backend (older deploy). */
+export class SlimUnavailableError extends Error {
+  constructor() {
+    super('slim comparison endpoints not available on this backend');
+    this.name = 'SlimUnavailableError';
+  }
+}
+
 export class UpstreamError extends Error {
   constructor(public readonly status: number, message: string) {
     super(message);
@@ -56,7 +64,7 @@ export class InsightlyClient {
     this.log = o.log || ((l) => process.stderr.write(`${l}\n`));
   }
 
-  private async get<T>(path: string): Promise<{ status: number; body: T }> {
+  private async get<T>(path: string, opts: { lenient404?: boolean } = {}): Promise<{ status: number; body: T }> {
     return this.limiter.schedule(async () => {
       const started = Date.now();
       const ctrl = new AbortController();
@@ -84,6 +92,8 @@ export class InsightlyClient {
         try {
           body = JSON.parse(text) as T;
         } catch {
+          // an old deploy answers a missing route with Express's HTML 404
+          if (opts.lenient404 && res.status === 404) return { status: 404, body: {} as T };
           throw new UpstreamError(res.status, `non-JSON response (${res.status})`);
         }
         return { status: res.status, body };
@@ -123,7 +133,8 @@ export class InsightlyClient {
   /** Cached-report search (DB title/developer match; no store scraping). */
   async searchReports(query: string, limit: number): Promise<unknown[]> {
     const { status, body } = await this.get<{ results?: unknown[]; error?: string }>(
-      `/api/db-analyses?search=${encodeURIComponent(query)}&limit=${limit}&page=1`,
+      // searchMode=text: server-side guarantee that no embedding is computed for this search
+      `/api/db-analyses?search=${encodeURIComponent(query)}&limit=${limit}&page=1&searchMode=text`,
     );
     if (status !== 200) throw new UpstreamError(status, body?.error || `unexpected status ${status}`);
     return Array.isArray(body.results) ? body.results : [];
@@ -140,6 +151,30 @@ export class InsightlyClient {
       `/api/shared-competitor-report?shareId=${encodeURIComponent(id.toLowerCase())}`,
     );
     if (status === 404) throw new NotCachedError('not_found', 'No cached Insightly comparison with that id.');
+    if (status === 410) throw new NotCachedError('expired', 'That Insightly comparison has expired.');
+    if (status !== 200) throw new UpstreamError(status, body?.error || `unexpected status ${status}`);
+    return body;
+  }
+
+  /** Slim, derived-only comparison list (no raw reviews). Throws SlimUnavailableError on old deploys. */
+  async slimComparisons(limit = 30): Promise<unknown[]> {
+    const { status, body } = await this.get<{ results?: unknown[]; error?: string }>(`/api/slim/comparisons?limit=${limit}&page=1`, { lenient404: true });
+    if (status === 404) throw new SlimUnavailableError();
+    if (status !== 200) throw new UpstreamError(status, body?.error || `unexpected status ${status}`);
+    return Array.isArray(body.results) ? body.results : [];
+  }
+
+  /** Slim comparison detail: app identity + report markdown (spotlight removed server-side). */
+  async slimComparison(id: string): Promise<{ comparisonId?: string; apps?: unknown[]; comparedAt?: string; report?: string }> {
+    const { status, body } = await this.get<{ code?: string; error?: string; report?: string; apps?: unknown[]; comparedAt?: string; comparisonId?: string }>(
+      `/api/slim/comparisons/${encodeURIComponent(id.toLowerCase())}`,
+      { lenient404: true },
+    );
+    if (status === 404) {
+      // JSON {code:'not_found'} = the route exists and the comparison does not; anything else = route missing
+      if (body?.code === 'not_found') throw new NotCachedError('not_found', 'No cached Insightly comparison with that id.');
+      throw new SlimUnavailableError();
+    }
     if (status === 410) throw new NotCachedError('expired', 'That Insightly comparison has expired.');
     if (status !== 200) throw new UpstreamError(status, body?.error || `unexpected status ${status}`);
     return body;

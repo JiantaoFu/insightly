@@ -20,6 +20,13 @@ RUN npm run build
 FROM apify/actor-node:22
 
 COPY --chown=myuser:myuser packages/insightly-mcp/package.json ./packages/insightly-mcp/
+COPY --chown=myuser:myuser packages/insightly-mcp/package-lock.json ./packages/insightly-mcp/
+# The linked package resolves its own imports from packages/insightly-mcp/node_modules,
+# so install its production dependencies there.
+RUN cd /usr/src/app/packages/insightly-mcp \
+    && npm pkg delete scripts.prepare \
+    && npm ci --omit=dev --omit=optional --audit=false --ignore-scripts \
+    && rm -rf ~/.npm
 COPY --from=builder --chown=myuser:myuser /usr/src/app/packages/insightly-mcp/dist ./packages/insightly-mcp/dist
 COPY --from=builder --chown=myuser:myuser /usr/src/app/packages/insightly-mcp/LICENSE ./packages/insightly-mcp/LICENSE
 COPY --from=builder --chown=myuser:myuser /usr/src/app/packages/insightly-mcp/README.md ./packages/insightly-mcp/README.md

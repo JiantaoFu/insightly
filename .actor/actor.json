@@ -1,18 +1,18 @@
 {
     "actorSpecification": 1,
     "name": "app-review-insights-mcp",
-    "title": "App Store & Google Play Review Insights (MCP)",
-    "description": "Pay-per-call MCP server for AI agents: sentiment trends, complaint categories, feature requests and competitor comparisons for thousands of already-analyzed iOS and Android apps. Derived insights only, no review text.",
+    "title": "App Review Insights MCP",
+    "description": "MCP server for AI agents: sentiment trends, complaint categories, feature requests and competitor comparisons from cached Insightly analyses of 2,800+ App Store and Google Play apps. Cached snapshot data, derived insights only, no review text.",
     "version": "0.1",
     "buildTag": "latest",
     "usesStandbyMode": true,
     "webServerMcpPath": "/mcp",
-    "dockerfile": "../Dockerfile",
+    "dockerfile": "./Dockerfile",
     "readme": "../apify-actor/README.md",
     "categories": [
-        "MCP_SERVERS",
         "AI",
-        "MARKETING"
+        "MCP_SERVERS",
+        "DEVELOPER_TOOLS"
     ],
     "meta": {
         "templateId": "ts-mcp-empty",

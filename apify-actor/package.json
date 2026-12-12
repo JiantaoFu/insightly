@@ -1,0 +1,27 @@
+{
+    "name": "app-review-insights-mcp-actor",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "Apify Standby Actor: pay-per-event wrapper around packages/insightly-mcp (file: dependency, monorepo build).",
+    "engines": {
+        "node": ">=22"
+    },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "apify": "^3.4.0",
+        "insightly-mcp": "file:../packages/insightly-mcp",
+        "zod": "^3.25.76"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "tsx": "^4.19.0",
+        "typescript": "^5.6.0"
+    },
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/main.js",
+        "start:dev": "tsx src/main.ts"
+    },
+    "license": "MIT"
+}

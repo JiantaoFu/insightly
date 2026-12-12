@@ -5,6 +5,7 @@ import { InsightlyService, ToolResult } from './service.js';
 import * as S from './schemas.js';
 
 export { InsightlyClient, InsightlyService, VERSION };
+export { UpstreamLimiter } from './limiter.js';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true } as const;
 

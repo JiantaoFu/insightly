@@ -8,6 +8,8 @@ import {
   applyHeroCopy,
   backendHeaders,
   classifyReportLookup,
+  competitorHeading,
+  competitorMeta,
   extractSummary,
   FALLBACK_CDN_CACHE,
   FALLBACK_RETRY_AFTER,
@@ -32,6 +34,8 @@ import {
   renderSignInMain,
 } from "../edge-lib/prerender-core.js";
 import { BLOG_LIST, BLOG_POSTS } from "../edge-lib/blog-posts.js";
+import { BLOG_CONTENT } from "../edge-lib/blog-content.js";
+import { NOINDEX_FOLLOW, reportIndexability } from "../../server/utils/reportQuality.js";
 
 // Per-request "prerender" for SEO-critical routes.
 //
@@ -196,9 +200,17 @@ async function renderAppReport(shareId: string, origin: Response, html: string) 
   const description =
     extractSummary(String(report || "")) ||
     `AI-powered review analysis for ${appName}: user sentiment, key pain points and feature requests mined from app store reviews.`;
+  // Crawler quality gate (server/utils/reportQuality.js): thin reports
+  // stay fully usable for people but ask search engines not to index them
+  // (links are still followed). The backend sitemap leaves the same ones out.
+  const quality = reportIndexability({
+    reviewsAnalyzed: Array.isArray(appDetails.reviews) ? appDetails.reviews.length : null,
+    reportChars: String(report || "").trim().length,
+  });
   html = applyHead(html, {
     title,
     description,
+    robots: quality.indexable ? undefined : NOINDEX_FOLLOW,
     // /share/:id is the pre-Feb-2025 path for the same report: keep serving
     // it (it is in Google's index), canonicalised to /shared-app-report/:id.
     canonical: `${SITE}/shared-app-report/${shareId}`,
@@ -226,7 +238,12 @@ async function renderAppReport(shareId: string, origin: Response, html: string) 
       },
     },
   });
-  return respond(html, origin, CACHE_REPORT, 200);
+  const res = respond(html, origin, CACHE_REPORT, 200);
+  if (!quality.indexable) {
+    res.headers.set("x-robots-tag", "noindex, follow");
+    res.headers.set("x-insightly-quality", quality.reason!);
+  }
+  return res;
 }
 
 async function renderCompetitorReport(shareId: string, origin: Response, html: string) {
@@ -237,10 +254,11 @@ async function renderCompetitorReport(shareId: string, origin: Response, html: s
   if (lookup.result === "gone") return gone(shareId, "competitor", lookup.reason!, origin, html);
   if (lookup.result !== "ok") return reportUnavailable(`/shared-competitor-report/${shareId}`, origin, html, fallbackReason(api));
   const report = String(api!.body.report);
-  const heading = firstHeading(report) || "Competitor Analysis Report";
-  const title = `${heading} | Insightly Competitor Analysis`;
-  const description =
-    extractSummary(report) || "Competitor analysis: market positioning and competitive insights from app store reviews.";
+  // Title/description built only from facts in the report (app names, ranked
+  // pain points / negative themes); falls back to the old heading-based copy.
+  const meta = competitorMeta(report);
+  const { title, description } = meta;
+  const heading = competitorHeading(report, meta);
   html = applyHead(html, {
     title,
     description,
@@ -358,6 +376,9 @@ export default async (request: Request, context: Context) => {
     if (path.startsWith("/blog/")) {
       const post = BLOG_POSTS.find((p) => `/blog/${p.slug}` === path);
       if (!post) return notFound(origin, html); // was a 200 home shell (soft 404)
+      // Full article body (generated from src/blog/content/*.tsx by
+      // scripts/build-blog-content.mjs); falls back to title + summary.
+      const content = (BLOG_CONTENT as Record<string, string>)[post.slug];
       html = applyHead(html, {
         title: `${post.title} | Insightly Blog`,
         description: post.description,
@@ -366,7 +387,7 @@ export default async (request: Request, context: Context) => {
         image: `${SITE}${post.banner}`,
         jsonLd: null,
       });
-      html = applyBody(html, { main: renderBlogPostMain(post), css: PAGE_CSS });
+      html = applyBody(html, { main: renderBlogPostMain(post, content), css: PAGE_CSS });
       return respond(html, origin, CACHE_STATIC);
     }
     if (STATIC_PAGES[path]) {

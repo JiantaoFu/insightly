@@ -15,9 +15,14 @@
  *  - /shared-competitor-report/<hash>: comparison_reports rows that are not
  *    expired. The report text lives in the row itself and the endpoint reads
  *    the table on a cache miss, so a row == a 200.
+ *    Minus reports below the crawler quality gate (total_reviews <
+ *    MIN_REVIEWS_FOR_INDEX, server/utils/reportQuality.js): the edge serves
+ *    those with robots noindex,follow, so listing them would be "Submitted URL
+ *    marked noindex". NULL total_reviews is unknown and stays listed.
  * Never listed: /share/* (legacy alias, canonical is /shared-app-report/*).
  */
 import { create } from 'xmlbuilder2';
+import { MIN_REVIEWS_FOR_INDEX } from './reportQuality.js';
 
 export const SHARE_HASH_RE = /^[0-9a-f]{32}$/i;
 export const PAGE_SIZE = 1000; // PostgREST max-rows clamps single responses to ~1000
@@ -74,6 +79,12 @@ export function filterLiveRecords(rows, { minTimestamp = 0, max = Infinity } = {
   }
   out.sort((a, b) => (b.ts ?? -1) - (a.ts ?? -1) || (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0));
   return out.length > max ? out.slice(0, max) : out;
+}
+
+/** Drop records whose hash is in `exclude` (lower-case hashes). */
+export function excludeHashes(records, exclude) {
+  if (!exclude || exclude.size === 0) return records;
+  return records.filter((r) => !exclude.has(String(r.hash).toLowerCase()));
 }
 
 const isoDate = (ms) => new Date(ms).toISOString();
@@ -167,6 +178,27 @@ export function createSitemapService({ supabase, now = Date.now, expirationMs, l
     return { rows: viaTable.rows, storageVerified: false };
   }
 
+  // Hashes below the quality gate. Small (~4% of rows), so one paged query
+  // instead of a column on the RPC (no migration needed).
+  async function fetchLowReviewHashes() {
+    const res = await pageThrough(
+      (offset) => supabase
+        .from('analysis_reports')
+        .select('hash_url, total_reviews')
+        .lt('total_reviews', MIN_REVIEWS_FOR_INDEX)
+        .order('hash_url', { ascending: true })
+        .range(offset, offset + PAGE_SIZE - 1),
+      MAX_APP_REPORTS,
+    );
+    if (res.error) {
+      // Fail open: a missing gate lists a few noindexed URLs (a GSC warning);
+      // failing the whole sitemap would be worse.
+      log.warn('sitemap: quality-gate query failed; listing all live reports:', res.error?.message || res.error);
+      return null;
+    }
+    return new Set(res.rows.map((r) => String(r?.hash_url || '').trim().toLowerCase()).filter(Boolean));
+  }
+
   async function fetchCompetitorReports(minTimestamp) {
     const res = await pageThrough(
       (offset) => supabase
@@ -185,14 +217,20 @@ export function createSitemapService({ supabase, now = Date.now, expirationMs, l
   async function rebuild(origin) {
     const started = now();
     const minTimestamp = Math.max(0, started - expirationMs());
-    const [app, competitorRows] = await Promise.all([fetchAppReports(minTimestamp), fetchCompetitorReports(minTimestamp)]);
-    const appReports = filterLiveRecords(app.rows, { minTimestamp, max: MAX_APP_REPORTS });
+    const [app, competitorRows, lowReview] = await Promise.all([
+      fetchAppReports(minTimestamp), fetchCompetitorReports(minTimestamp), fetchLowReviewHashes(),
+    ]);
+    const live = filterLiveRecords(app.rows, { minTimestamp, max: MAX_APP_REPORTS });
+    const appReports = excludeHashes(live, lowReview);
     const competitorReports = filterLiveRecords(competitorRows, { minTimestamp, max: MAX_COMPETITOR_REPORTS });
     state.xml = buildSitemapXml({ origin, appReports, competitorReports });
     state.origin = origin;
     state.generatedAt = now();
     state.meta = {
       appReports: appReports.length,
+      appReportsBelowQualityGate: live.length - appReports.length,
+      qualityGateApplied: lowReview !== null,
+      minReviewsForIndex: MIN_REVIEWS_FOR_INDEX,
       competitorReports: competitorReports.length,
       staticRoutes: STATIC_ROUTES.length,
       storageVerified: app.storageVerified,

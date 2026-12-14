@@ -541,24 +541,33 @@ export function normalizeUrl(href) {
 // the home page (home title, no canonical) = "Duplicate without
 // user-selected canonical". Copy mirrors the updateMetadata() calls in
 // src/pages/{Privacy,Terms,Refund,AiVisibility}Page.tsx.
+// `heading` replaces the home hero <h1> (and `description` its subtitle) in
+// the served HTML: with a head-only rewrite these pages' crawlable body was
+// still the home page's hero copy ("Find Your Next Product Idea ..."), i.e.
+// the same visible text as / under a different title.
 export const STATIC_PAGES = {
   '/ai-visibility': {
+    heading: 'AI Visibility Test',
     title: 'AI Visibility Test | Insightly',
     description: 'See what AI assistants like Gemini know about your app — and whether they recommend it when users ask for apps in your category.',
   },
   '/privacy': {
+    heading: 'Privacy Policy',
     title: 'Privacy Policy | Insightly',
     description: 'How Insightly collects, uses, and protects your data — including Google account info, analytics, session replay, and Stripe payments.',
   },
   '/terms': {
+    heading: 'Terms of Service',
     title: 'Terms of Service | Insightly',
     description: 'The terms governing your use of Insightly: accounts, credits, subscriptions, acceptable use, and liability.',
   },
   '/extension': {
+    heading: 'Insightly Browser Extension',
     title: 'Insightly Browser Extension | Insightly',
     description: 'Analyze App Store & Google Play reviews without leaving the store page with the Insightly browser extension.',
   },
   '/refund': {
+    heading: 'Refund Policy',
     title: 'Refund Policy | Insightly',
     description: 'How refunds work at Insightly: Starter Pack credits and monthly subscriptions.',
   },

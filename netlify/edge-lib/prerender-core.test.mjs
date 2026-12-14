@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   applyBody, applyHead, applyHeroCopy, extractSummary, hasMainMarkers, jsonForScript,
-  mdToHtml, renderAppReportMain, renderInsightsMain, splitReport,
+  mdToHtml, renderAppReportMain, STATIC_PAGES, renderInsightsMain, splitReport,
   applyGoneHead, classifyReportLookup, backendHeaders, fetchFailure, fallbackReason, FALLBACK_CDN_CACHE, PRERENDER_KEY_HEADER, isShareId, renderGoneMain, GONE, GONE_CSS, PAGE_CSS,
 } from './prerender-core.js';
 
@@ -251,4 +251,19 @@ test('applyHead: noindex page drops canonical and sets robots', () => {
   const out = core2.applyHead(shell, { ...core2.NOT_FOUND, canonical: null, robots: 'noindex' });
   assert.ok(!out.includes('rel="canonical"'));
   assert.match(out, /<meta name="robots" content="noindex">/);
+});
+
+test('static pages: own hero heading/subtitle, not the home hero copy', () => {
+  const homeH1 = shell.match(/<h1 class="isk-h1">([\s\S]*?)<\/h1>/)[1].trim();
+  assert.ok(homeH1.length > 0);
+  for (const [path, page] of Object.entries(STATIC_PAGES)) {
+    assert.ok(page.heading, `${path} needs a heading`);
+    const html = applyHeroCopy(applyHead(shell, { title: page.title, description: page.description, canonical: `https://insightly.top${path}`, jsonLd: null }),
+      { heading: page.heading, subtitle: page.description });
+    const h1s = html.match(/<h1[\s>][\s\S]*?<\/h1>/g) || [];
+    assert.equal(h1s.length, 1, path);
+    assert.ok(h1s[0].includes(page.heading.replace(/&/g, '&amp;')), path);
+    assert.ok(!html.includes(homeH1), `${path} still shows the home hero heading`);
+    assert.ok(html.includes('data-prerendered'), path);
+  }
 });

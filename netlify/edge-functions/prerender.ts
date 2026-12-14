@@ -370,7 +370,10 @@ export default async (request: Request, context: Context) => {
       return respond(html, origin, CACHE_STATIC);
     }
     if (STATIC_PAGES[path]) {
-      html = applyHead(html, { ...STATIC_PAGES[path], canonical: `${SITE}${path}`, jsonLd: null });
+      const page = STATIC_PAGES[path];
+      html = applyHead(html, { title: page.title, description: page.description, canonical: `${SITE}${path}`, jsonLd: null });
+      // Own visible heading/intro instead of the home page's hero copy (duplicate body text).
+      html = applyHeroCopy(html, { heading: page.heading, subtitle: page.description, cta: null });
       return respond(html, origin, CACHE_STATIC);
     }
     if (NOINDEX_PAGES[path]) {

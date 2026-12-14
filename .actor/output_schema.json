@@ -1,0 +1,8 @@
+{
+    "$schema": "https://apify.com/schemas/v1/output.ide.json",
+    "actorOutputSchemaVersion": 1,
+    "title": "Output schema of App Review Insights MCP",
+    "description": "This Actor is an MCP server running in Standby mode. It returns results directly to the connected MCP client as tool-call responses over streamable HTTP at /mcp, and does not write any dataset items or key-value store records. Therefore it has no stored run output.",
+    "type": "object",
+    "properties": {}
+}

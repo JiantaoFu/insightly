@@ -25,5 +25,6 @@
         "schemaVersion": 1,
         "properties": {},
         "required": []
-    }
+    },
+    "output": "./output_schema.json"
 }

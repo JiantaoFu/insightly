@@ -697,7 +697,126 @@ function colIndex(header, re) {
   return header.findIndex((h) => re.test(cleanCell(h)));
 }
 
-/** Facts for the competitor title/description, or null pieces when absent. */
+// Theme columns are found by what the header MEANS, never by position.
+const POSITIVE_HEADER_RE = /\b(?:positive|strengths?|pros|praise[sd]?|liked|loved)\b/i;
+const NEGATIVE_HEADER_RE = /\b(?:negative|complaints?|pain(?:\s*points?)?|weakness(?:es)?|cons|criticisms?|disliked)\b/i;
+
+/** 'positive' | 'negative' | 'ambiguous' (says both) | null */
+function headerPolarity(h) {
+  const t = cleanCell(h);
+  const p = POSITIVE_HEADER_RE.test(t);
+  const n = NEGATIVE_HEADER_RE.test(t);
+  return p && n ? 'ambiguous' : n ? 'negative' : p ? 'positive' : null;
+}
+
+const splitItems = (cell) => String(cell || '')
+  .split(/<br\s*\/?>|•|\s-\s|^-\s|\s\*\s+|,\s*/i)
+  .map((v) => cleanCell(v).replace(/^[-•*]\s*/, '').replace(/\.$/, ''))
+  .filter((v) => v && v.length <= 60);
+
+const STOP_WORDS = new Set('the and for with from that this are was were has have its their they them not but all any can more most very some only into out off over than then also due lack poor bad good great issue issues problem problems app apps user users'.split(' '));
+const stem = (w) => w.replace(/(ing|ed|es|s)$/, '').replace(/y$/, 'i');
+const tokens = (s) => new Set((cleanCell(s).toLowerCase().match(/[a-z0-9]+/g) || [])
+  .filter((w) => w.length >= 3 && !STOP_WORDS.has(w)).map(stem));
+/** Share of an item's content words found in a token set. */
+function coverage(item, set) {
+  const t = [...tokens(item)];
+  return t.length ? t.filter((x) => set.has(x)).length / t.length : 0;
+}
+
+const SWOT_SECTION_RE = /swot/i;
+const isSwotRow = (r, label) => new RegExp('^' + label + '$', 'i').test(cleanCell(r[0]));
+
+/**
+ * Per app (summary-table order): the report's own Strengths / Weaknesses text,
+ * from the SWOT tables (each SWOT table belongs to the nearest preceding
+ * heading that names an app; tables without one are taken in order) and from
+ * an inline "SWOT Summary" cell ("**Strengths**: ... **Weaknesses**: ...").
+ */
+function swotByApp(markdown, tables, summary, apps) {
+  const out = apps.map(() => ({ strengths: '', weaknesses: '' }));
+  const norm = (s) => cleanCell(s).toLowerCase();
+  const appIndex = (text) => {
+    const t = norm(text);
+    let best = -1;
+    apps.forEach((a, i) => {
+      const full = norm(a);
+      const short = norm(shortAppName(a));
+      if ((full && t.includes(full)) || (short.length >= 3 && t.includes(short))) {
+        if (best < 0) best = i;
+      }
+    });
+    return best;
+  };
+  const swotCol = summary ? summary.header.findIndex((h) => SWOT_SECTION_RE.test(cleanCell(h))) : -1;
+  if (swotCol >= 0) {
+    summary.rows.forEach((row, i) => {
+      if (i >= out.length) return;
+      const c = String(row[swotCol] || '');
+      const s = /strengths?\s*:?\**([\s\S]*?)(?:\**\s*weakness|$)/i.exec(c);
+      const w = /weakness(?:es)?\s*:?\**([\s\S]*?)(?:\**\s*opportunit|$)/i.exec(c);
+      out[i].strengths += ' ' + (s ? s[1] : '');
+      out[i].weaknesses += ' ' + (w ? w[1] : '');
+    });
+  }
+  // Walk the document for SWOT tables and the heading above each.
+  const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+  let heading = '';
+  let inSwot = false;
+  let order = 0;
+  const swotTables = tables.filter((t) => t.rows.some((r) => isSwotRow(r, 'strengths')));
+  let ti = 0;
+  for (const line of lines) {
+    if (/^#{1,6}\s/.test(line)) {
+      heading = line;
+      if (SWOT_SECTION_RE.test(line)) inSwot = true;
+      else if (/^#{1,2}\s/.test(line)) inSwot = false;
+      continue;
+    }
+    const cells = splitRow(line);
+    if (!cells || !cells.some((_, k) => k === 0 && /^strengths$/i.test(cleanCell(cells[0])))) continue;
+    const table = swotTables[ti++];
+    if (!table) continue;
+    let idx = appIndex(heading);
+    if (idx < 0 && inSwot) idx = order;
+    order++;
+    if (idx < 0 || idx >= out.length) continue;
+    out[idx].strengths += ' ' + ((table.rows.find((r) => isSwotRow(r, 'strengths')) || [])[1] || '');
+    out[idx].weaknesses += ' ' + ((table.rows.find((r) => isSwotRow(r, 'weaknesses')) || [])[1] || '');
+  }
+  return out;
+}
+
+/**
+ * Sanity guard for the theme columns. The LLM sometimes writes one app's
+ * "Key Positive Themes" / "Key Negative Themes" swapped (seen: RAID row of
+ * 4c12b6fd, where the negative column lists Graphics, Champion Diversity).
+ * Using the report's own SWOT Strengths/Weaknesses: if a "negative" item is
+ * clearly a strength (>= half its words in Strengths, more than in
+ * Weaknesses), or a "positive" item is clearly a weakness, the columns
+ * contradict the report and themes must not be used.
+ * @returns {{ suspect: boolean, checked: boolean }}
+ */
+export function themeColumnsContradictSwot(rows, posCol, negCol, swot) {
+  let checked = false;
+  for (let i = 0; i < rows.length; i++) {
+    const S = tokens(swot[i]?.strengths);
+    const W = tokens(swot[i]?.weaknesses);
+    if (!S.size && !W.size) continue;
+    checked = true;
+    const strengthLike = (it) => coverage(it, S) >= 0.5 && coverage(it, S) > coverage(it, W);
+    const weaknessLike = (it) => coverage(it, W) >= 0.5 && coverage(it, W) > coverage(it, S);
+    if (negCol >= 0 && splitItems(rows[i][negCol]).some(strengthLike)) return { suspect: true, checked };
+    if (posCol >= 0 && splitItems(rows[i][posCol]).some(weaknessLike)) return { suspect: true, checked };
+  }
+  return { suspect: false, checked };
+}
+
+/**
+ * Facts for the competitor title/description.
+ * negativesSuspect: the theme columns contradict the report's SWOT (or the
+ * headers are ambiguous), so negative themes must not be quoted.
+ */
 export function competitorFacts(markdown) {
   const tables = markdownTables(markdown);
   let summary = tables.find((t) => /^app(?:\s*name)?$/i.test(cleanCell(t.header[0])));
@@ -710,25 +829,54 @@ export function competitorFacts(markdown) {
     }
   }
   const apps = [];
-  const negatives = [];
+  const appRows = [];
+  let negatives = [];
+  let positives = [];
+  let negativesSuspect = false;
   if (summary) {
-    const negCol = colIndex(summary.header, /negative/i);
+    const pol = summary.header.map(headerPolarity);
+    const negCols = pol.map((p, i) => (p === 'negative' ? i : -1)).filter((i) => i >= 0);
+    const posCols = pol.map((p, i) => (p === 'positive' ? i : -1)).filter((i) => i >= 0);
+    // Ambiguous ("Positive/Negative Themes") or repeated polarity headers: don't guess.
+    if (pol.includes('ambiguous') || negCols.length > 1 || posCols.length > 1) negativesSuspect = true;
+    const negCol = negCols.length === 1 ? negCols[0] : -1;
+    const posCol = posCols.length === 1 ? posCols[0] : -1;
     for (const row of summary.rows) {
       const name = cleanCell(row[0]);
-      if (name && !apps.includes(name)) apps.push(name);
-      if (negCol >= 0 && row[negCol]) {
-        for (const item of String(row[negCol]).split(/<br\s*\/?>|•|\s-\s|^-\s|\s\*\s+|,\s*/i)) {
-          const v = cleanCell(item).replace(/^[-•*]\s*/, '').replace(/\.$/, '');
-          if (v && v.length <= 60 && !negatives.includes(v)) negatives.push(v);
-        }
-      }
+      if (name && !apps.includes(name)) { apps.push(name); appRows.push(row); }
+      else if (!name && appRows.length) appRows.push(row); // continuation rows of the same app
+    }
+    // Continuation rows carry more themes: attach them to the app above.
+    const rowsByApp = [];
+    let curApp = -1;
+    for (const row of summary.rows) {
+      if (cleanCell(row[0])) { curApp++; rowsByApp[curApp] = [row]; }
+      else if (curApp >= 0) rowsByApp[curApp].push(row);
+    }
+    const collect = (col) => {
+      const list = [];
+      if (col < 0) return list;
+      for (const rows of rowsByApp) for (const row of rows) for (const v of splitItems(row[col])) if (!list.includes(v)) list.push(v);
+      return list;
+    };
+    negatives = collect(negCol);
+    positives = collect(posCol);
+    if (!negativesSuspect && negCol >= 0) {
+      const mergedRows = rowsByApp.map((rows) => {
+        const m = [...rows[0]];
+        for (const extra of rows.slice(1)) extra.forEach((c, k) => { m[k] = (m[k] || '') + ' ' + c; });
+        return m;
+      });
+      const swot = swotByApp(markdown, tables, { header: summary.header, rows: mergedRows }, apps);
+      const flatRows = mergedRows;
+      if (themeColumnsContradictSwot(flatRows, posCol, negCol, swot).suspect) negativesSuspect = true;
     }
   }
   const ranked = tables.find((t) => /^rank$/i.test(cleanCell(t.header[0])) && colIndex(t.header, /pain point/i) >= 0);
   const painPoints = ranked
     ? ranked.rows.map((r) => cleanCell(r[colIndex(ranked.header, /pain point/i)])).filter(Boolean)
     : [];
-  return { apps, painPoints, negatives };
+  return { apps, painPoints, negatives, positives, negativesSuspect };
 }
 
 function joinApps(names, max = 3) {
@@ -771,7 +919,7 @@ export function competitorHeading(markdown, meta = competitorMeta(markdown)) {
  */
 export function competitorMeta(markdown) {
   const report = String(markdown || '');
-  const { apps, painPoints, negatives } = competitorFacts(report);
+  const { apps, painPoints, negatives, negativesSuspect } = competitorFacts(report);
   if (apps.length >= 2) {
     const vs = joinApps(apps);
     const vs2 = apps.length > 2 ? joinApps(apps, 2) : vs; // "A vs B +1" for long names
@@ -782,10 +930,20 @@ export function competitorMeta(markdown) {
       candidates = [`${vs}: top ${n} user pain points compared`, `${vs}: top ${n} user pain points`, `${vs}: top ${n} pain points`, `${vs} review comparison`];
       shortCandidates = [`${vs2}: top ${n} pain points`, `${vs2} review comparison`];
       description = `${vs} compared from app store reviews. Top-ranked pain points: ${painPoints.slice(0, 3).join('; ')}.`;
+    } else if (negativesSuspect) {
+      // Theme columns contradict the report (e.g. swapped positive/negative) or
+      // are ambiguous: never quote them. Name the apps only.
+      source = 'apps';
+      candidates = [`${vs}: app review comparison`, `${vs} review comparison`];
+      shortCandidates = [`${vs2} review comparison`];
+      description = `${vs} compared from app store reviews: sentiment, strengths, weaknesses and SWOT for each app.`;
     } else if (negatives.length >= 2) {
       source = 'themes';
-      candidates = [`${vs}: what users complain about most`, `${vs}: top user complaints`, `${vs} review comparison`];
-      shortCandidates = [`${vs2}: top user complaints`, `${vs2} review comparison`];
+      // The report's own first negative theme goes into the title when it fits:
+      // it is factual and makes reports about the same apps distinguishable.
+      const top = negatives[0];
+      candidates = [`${vs}: ${top}`, `${vs}: what users complain about most`, `${vs}: top user complaints`, `${vs} review comparison`];
+      shortCandidates = [`${vs2}: ${top}`, `${vs2}: top user complaints`, `${vs2} review comparison`];
       description = `${vs} compared from app store reviews. Key negative themes: ${negatives.slice(0, 4).join('; ')}.`;
     } else {
       source = 'apps';
@@ -793,8 +951,18 @@ export function competitorMeta(markdown) {
       shortCandidates = [`${vs2} review comparison`];
       description = `${vs} compared from app store reviews: sentiment, strengths, weaknesses and SWOT for each app.`;
     }
-    return { title: pickTitle(candidates, apps.length > 2 ? shortCandidates : []), description: clip(description, 160), source };
+    const short = apps.length > 2 ? shortCandidates : [];
+    // A title naming the report's own top complaint beats a generic one, even
+    // if that means "A vs B +1" instead of all three names.
+    const title = source === 'themes'
+      ? pickTitle([candidates[0], ...(short.length ? [short[0]] : []), ...candidates.slice(1)], short.slice(1))
+      : pickTitle(candidates, short);
+    return { title, description: clip(description, 160), source };
   }
+  return legacyCompetitorMeta(report);
+}
+
+function legacyCompetitorMeta(report) {
   const heading = firstHeading(report);
   const useful = heading && !GENERIC_HEADING_RE.test(heading) ? heading : 'Competitor Analysis Report';
   return {

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyHead, competitorHeading, competitorMeta, competitorFacts, markdownTables, shortAppName, renderBlogPostMain } from './prerender-core.js';
+import { applyHead, competitorHeading, competitorFacts, competitorMeta, markdownTables, shortAppName, renderBlogPostMain } from './prerender-core.js';
 import { reportIndexability, MIN_REVIEWS_FOR_INDEX, MIN_REPORT_CHARS_FOR_INDEX, NOINDEX_FOLLOW } from '../../server/utils/reportQuality.js';
 import { BLOG_CONTENT } from './blog-content.js';
 import { BLOG_POSTS } from './blog-posts.js';
@@ -86,7 +86,7 @@ test('competitorMeta: ranked -> count of pain points from the table, names from 
 test('competitorMeta: themes when there is no ranking; "(Your App)" marker removed', () => {
   const m = competitorMeta(THEMES);
   assert.equal(m.source, 'themes');
-  assert.equal(m.title, 'Alpha Bank vs Beta Bank: top user complaints | Insightly');
+  assert.equal(m.title, 'Alpha Bank vs Beta Bank: Glitches/Freezing | Insightly');
   assert.ok(m.description.includes('Key negative themes: Glitches/Freezing; Too many taps; Check deposit fails; Slow support.'));
   assert.ok(!/your app/i.test(m.title + m.description));
 });
@@ -94,7 +94,7 @@ test('competitorMeta: themes when there is no ranking; "(Your App)" marker remov
 test('competitorMeta: every word of the title comes from the report or the fixed template', () => {
   for (const md of [RANKED, THEMES]) {
     const { title } = competitorMeta(md);
-    const template = new Set('vs top user pain points compared what users complain about most complaints review comparison app insightly'.split(' '));
+    const template = new Set('vs top user pain points compared what users complain about most complaints review comparison app insightly 1'.split(' '));
     for (const w of title.replace(/\| Insightly$/, '').toLowerCase().match(/[a-z]+/g)) {
       assert.ok(template.has(w) || md.toLowerCase().includes(w), 'invented word: ' + w);
     }
@@ -110,7 +110,7 @@ test('competitorMeta: split table (blank/junk line after header) still parsed', 
 
 test('competitorMeta: long three-app names keep all names if they fit, else "A vs B +1"', () => {
   const md = '| App Name | Sentiment | Key Negative Themes |\n|---|---|---|\n| Home Revise | Neutral | - Cost - OTP |\n| Extramarks | Neutral | - Slow |\n| Navneet TopScorer | Negative | - Login |';
-  assert.equal(competitorMeta(md).title, 'Home Revise vs Extramarks vs Navneet TopScorer review comparison');
+  assert.equal(competitorMeta(md).title, 'Home Revise vs Extramarks vs Navneet TopScorer: Cost | Insightly');
   const md2 = md.replace('Home Revise', 'Superlong Learning Suite').replace('Extramarks', 'Extramarks Learning App');
   assert.ok(competitorMeta(md2).title.includes('+1'));
 });
@@ -155,4 +155,103 @@ test('competitorHeading: keeps a specific first heading, replaces generic ones',
   assert.equal(competitorHeading(RANKED), 'Photo Keeper vs Cloud Album: top 3 user pain points');
   assert.equal(competitorHeading(THEMES), 'Banking App Comparative Analysis: Alpha Bank vs. Beta Bank');
   assert.equal(competitorHeading(''), 'Competitor Analysis Report');
+});
+
+// ------------------------------------- swapped / ambiguous theme columns ----
+
+// Synthetic fixture modelled on the structure of competitor report 4c12b6fd:
+// summary table with a whitespace-only "separator", SWOT tables per app in order,
+// and the FIRST app's positive/negative theme cells written swapped by the LLM.
+const SWAPPED = [
+  '# Game One vs. Game Two vs. Game Three: A Comparative Analysis',
+  '',
+  '### 1. **Summary Table (Concise Overview)**',
+  '',
+  '| App Name | Overall Sentiment | Key Positive Themes | Key Negative Themes | SWOT Summary |',
+  ' '.repeat(300),
+  '| Game One | Negative | - Pay-to-Win  - Bugs/Crashes - Grinding | - Great Graphics - Hero Variety - Fun Gameplay | **Strengths**: Great graphics, hero variety. **Weaknesses**: Pay-to-win, bugs, grind. |',
+  '| Game Two | Neutral | - Generous rewards - Character design | - Endgame grind - Limited resources | **Strengths**: Generous rewards. **Weaknesses**: Endgame grind. |',
+  '| Game Three | Positive | - Graphics - Free-to-play | - Account loss - Summon rates | **Strengths**: Graphics. **Weaknesses**: Account loss. |',
+  '',
+  '### 5. **Competitive SWOT Analysis**',
+  '| SWOT Category | Summary |',
+  '| :--- | :--- |',
+  '| **Strengths** | - Great graphics. - Hero variety. |',
+  '| **Weaknesses** | - Pay-to-win. - Bugs and crashes. - Grinding. |',
+  '',
+  '| SWOT Category | Summary |',
+  '| :--- | :--- |',
+  '| **Strengths** | - Generous rewards. - Character design. |',
+  '| **Weaknesses** | - Endgame grind. - Limited resources. |',
+  '',
+  '| SWOT Category | Summary |',
+  '| :--- | :--- |',
+  '| **Strengths** | - Graphics. - Free-to-play model. |',
+  '| **Weaknesses** | - Account loss. - Poor summon rates. |',
+].join('\n');
+
+test('swapped theme columns (data error): guard detects it, no strength quoted as a complaint', () => {
+  const f = competitorFacts(SWAPPED);
+  assert.equal(f.negativesSuspect, true);
+  const m = competitorMeta(SWAPPED);
+  assert.equal(m.source, 'apps');
+  assert.ok(!/Great Graphics|Hero Variety|Fun Gameplay/i.test(m.title + ' ' + m.description), m.title);
+  assert.ok(!/complain|negative/i.test(m.title + ' ' + m.description));
+  assert.ok(m.title.startsWith('Game One vs Game Two'), m.title);
+  assert.ok(m.title.length <= 65);
+});
+
+test('same structure without the swap keeps the themes', () => {
+  const ok = SWAPPED.replace('| Game One | Negative | - Pay-to-Win  - Bugs/Crashes - Grinding | - Great Graphics - Hero Variety - Fun Gameplay |',
+    '| Game One | Negative | - Great Graphics - Hero Variety - Fun Gameplay | - Pay-to-Win  - Bugs/Crashes - Grinding |');
+  const f = competitorFacts(ok);
+  assert.equal(f.negativesSuspect, false);
+  const m = competitorMeta(ok);
+  assert.equal(m.source, 'themes');
+  assert.ok(/Pay-to-Win/.test(m.title) || /review comparison/.test(m.title), m.title);
+});
+
+test('theme columns are picked by header meaning, not position', () => {
+  const swappedCols = [
+    '| App | Key Negative Themes | Key Positive Themes |',
+    '|---|---|---|',
+    '| Alpha Bank | - Glitches - Too many taps | - Easy to use |',
+    '| Beta Bank | - Check deposit fails | - Fast |',
+  ].join('\n');
+  const f = competitorFacts(swappedCols);
+  assert.deepEqual(f.negatives, ['Glitches', 'Too many taps', 'Check deposit fails']);
+  assert.deepEqual(f.positives, ['Easy to use', 'Fast']);
+  assert.equal(competitorMeta(swappedCols).title, 'Alpha Bank vs Beta Bank: Glitches | Insightly');
+  const alt = swappedCols.replace('Key Negative Themes', 'Common Complaints').replace('Key Positive Themes', 'Strengths');
+  assert.deepEqual(competitorFacts(alt).negatives, ['Glitches', 'Too many taps', 'Check deposit fails']);
+});
+
+test('ambiguous or contradictory headers: themes not quoted', () => {
+  const amb = '| App | Positive / Negative Themes |\n|---|---|\n| A One | - x - y |\n| B Two | - z - w |';
+  assert.equal(competitorFacts(amb).negativesSuspect, true);
+  assert.equal(competitorMeta(amb).source, 'apps');
+  const dup = '| App | Key Negative Themes | Main Complaints |\n|---|---|---|\n| A One | - x - y | - z |\n| B Two | - w | - v |';
+  assert.equal(competitorFacts(dup).negativesSuspect, true);
+  assert.equal(competitorMeta(dup).source, 'apps');
+});
+
+// ------------------------------------------ same-app-set duplicate titles ----
+
+const dupReport = (first) => [
+  '| App Name | Overall Sentiment | Key Positive Themes | Key Negative Themes |',
+  '|---|---|---|---|',
+  '| Home Revise | Neutral | - Useful | - ' + first + ' - OTP issues |',
+  '| Extramarks | Neutral | - Good | - Slow |',
+  '| Navneet TopScorer | Negative | - Clear | - Login issues |',
+].join('\n');
+
+test('same-app-set reports get distinct titles from their own top negative theme', () => {
+  const a = competitorMeta(dupReport('High subscription cost')).title;
+  const b = competitorMeta(dupReport('Paid content')).title;
+  assert.notEqual(a, b);
+  assert.equal(a, 'Home Revise vs Extramarks +1: High subscription cost | Insightly');
+  assert.equal(b, 'Home Revise vs Extramarks +1: Paid content | Insightly');
+  assert.ok(a.length <= 65 && b.length <= 65);
+  // deterministic
+  assert.equal(competitorMeta(dupReport('Paid content')).title, b);
 });

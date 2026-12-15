@@ -1,7 +1,8 @@
 import {
   STATIC_ROUTES, PAGE_SIZE, SITEMAP_TTL_MS, toMillis, filterLiveRecords, buildSitemapXml,
-  isMissingFunctionError, createSitemapService,
+  isMissingFunctionError, createSitemapService, excludeHashes,
 } from '../utils/sitemap.js';
+import { MIN_REVIEWS_FOR_INDEX } from '../utils/reportQuality.js';
 import { recordExpirationHours } from '../utils/reportLookup.js';
 
 const ORIGIN = 'https://insightly.top';
@@ -13,18 +14,23 @@ const urlBlocks = (xml) => [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) 
 const silent = { log() {}, warn() {}, error() {} };
 
 /** Minimal fake of the supabase-js query builders used by the service. */
-function fakeSupabase({ appRows = [], competitorRows = [], rpcError = null, tableError = null, calls = [] } = {}) {
+function fakeSupabase({ appRows = [], competitorRows = [], rpcError = null, tableError = null, lowReviewError = null, calls = [] } = {}) {
   const page = (rows, from, to) => ({ data: rows.slice(from, to + 1), error: null });
   const builder = (table) => {
     const q = { table, filters: [] };
     const b = {
       select(cols) { q.select = cols; return b; },
       or(f) { q.filters.push(f); return b; },
+      lt(col, v) { q.lt = [col, v]; return b; },
       order() { return b; },
       range(from, to) {
         calls.push({ kind: 'table', table, from, to, filters: q.filters });
         if (tableError) return Promise.resolve({ data: null, error: tableError });
-        const rows = table === 'analysis_reports' ? appRows : competitorRows;
+        let rows = table === 'analysis_reports' ? appRows : competitorRows;
+        if (q.lt) {
+          if (lowReviewError) return Promise.resolve({ data: null, error: lowReviewError });
+          rows = rows.filter((r) => r[q.lt[0]] != null && r[q.lt[0]] < q.lt[1]);
+        }
         return Promise.resolve(page(rows, from, to));
       },
     };
@@ -214,5 +220,37 @@ describe('sitemap: noindex routes are never listed', () => {
     expect(l).to.not.include(`${ORIGIN}/login`);
     expect(l).to.not.include(`${ORIGIN}/account`);
     expect(l).to.include(`${ORIGIN}/`);
+  });
+
+  describe('crawler quality gate (reportQuality.js)', () => {
+    it('excludeHashes drops listed hashes case-insensitively', () => {
+      const recs = [{ hash: h(1).toUpperCase(), ts: 1 }, { hash: h(2), ts: 2 }];
+      expect(excludeHashes(recs, new Set([h(1)]))).to.deep.equal([{ hash: h(2), ts: 2 }]);
+      expect(excludeHashes(recs, null)).to.equal(recs);
+    });
+
+    it('leaves reports below MIN_REVIEWS_FOR_INDEX out of the sitemap; NULL total_reviews stays', async () => {
+      expect(MIN_REVIEWS_FOR_INDEX).to.equal(100);
+      const appRows = [
+        { hash_url: h(1), timestamp: NOW - 1, total_reviews: 500 },
+        { hash_url: h(2), timestamp: NOW - 2, total_reviews: 100 },
+        { hash_url: h(3), timestamp: NOW - 3, total_reviews: 99 },
+        { hash_url: h(4), timestamp: NOW - 4, total_reviews: 0 },
+        { hash_url: h(5), timestamp: NOW - 5, total_reviews: null },
+      ];
+      const svc = createSitemapService({ supabase: fakeSupabase({ appRows }), now: () => NOW, expirationMs: () => 24 * HOUR, log: silent });
+      const xml = await svc.generate(ORIGIN);
+      const reports = locs(xml).filter((l) => l.includes('/shared-app-report/'));
+      expect(reports).to.deep.equal([1, 2, 5].map((n) => `${ORIGIN}/shared-app-report/${h(n)}`));
+      expect(svc.getMeta()).to.include({ appReports: 3, appReportsBelowQualityGate: 2, minReviewsForIndex: 100, qualityGateApplied: true });
+    });
+
+    it('fails open (lists everything) when the gate query errors', async () => {
+      const appRows = [{ hash_url: h(1), timestamp: NOW - 1, total_reviews: 3 }];
+      const svc = createSitemapService({ supabase: fakeSupabase({ appRows, lowReviewError: { code: '500', message: 'boom' } }), now: () => NOW, expirationMs: () => 24 * HOUR, log: silent });
+      const xml = await svc.generate(ORIGIN);
+      expect(locs(xml)).to.include(`${ORIGIN}/shared-app-report/${h(1)}`);
+      expect(svc.getMeta()).to.include({ qualityGateApplied: false, appReportsBelowQualityGate: 0 });
+    });
   });
 });
